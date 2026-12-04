@@ -3,7 +3,7 @@
 > **Story (fiction):** 8:30 AM. The legal assistant clicks Print and nothing happens. BlueHippoCyber connects remotely.
 
 ## Incident 1A: "There's no printer at all" (REAL, not staged)
-We planned to stage a spooler outage. Before we could, the real machine had a genuine problem of its own.
+I planned a simulated spooler outage, but the initial environment revealed an actual printer configuration fault.
 
 ### Step 1.1: Am I an administrator? What printers exist? Is the spooler running?
 ```powershell
