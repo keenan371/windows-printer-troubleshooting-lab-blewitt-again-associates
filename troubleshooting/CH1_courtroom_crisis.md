@@ -1,6 +1,6 @@
-# Chapter 1: The Courtroom Crisis (real results)
+# Printer Installation and Driver Troubleshooting | The Courtroom Crisis
 
-> **Story (fiction):** 8:30 AM. The legal assistant clicks Print and nothing happens. BlueHippoCyber connects remotely.
+> **Fictional support scenario:** 8:30 AM. The legal assistant clicks Print and nothing happens. BlueHippoCyber connects remotely.
 
 ## Incident 1A: "There's no printer at all" (REAL, not staged)
 I planned a simulated spooler outage, but the initial environment revealed an actual printer configuration fault.
@@ -45,18 +45,18 @@ Enable-WindowsOptionalFeature  -Online -FeatureName Printing-PrintToPDFServices-
 ### Step 1.2b: Check the state
 **Real output** (`screenshots/ch1-04-disabled-restart-required.png`): `State: Disabled`, `RestartRequired: Possible`.
 
-**What it means:** 0x800f0922 is Windows saying "I'm still in the middle of a change." The removal has to finish with a restart before the feature can be added back. **Help-desk lesson: some fixes need a reboot. Tell the customer before you restart their machine.**
+**What it means:** The feature operation returned 0x800f0922 and left a possible restart requirement; the error alone does not establish its cause. The removal has to finish with a restart before the feature can be added back. **Help-desk lesson: some fixes need a reboot. Tell the customer before you restart their machine.**
 
 ### Step 1.3: Restart (in progress)
 `Restart-Computer -Force` was sent at 21:26. As of 21:28 the VM showed the desktop but wouldn't launch apps, which looks like a slow shutdown while Windows finishes the feature removal. **Not yet verified.**
 
-## Still to do in Chapter 1
+## Original pending tasks (historical; see completed run below)
 - [ ] After the restart: `Enable-WindowsOptionalFeature ... Printing-PrintToPDFServices-Features`, then `Get-Printer` should show "Microsoft Print to PDF"
 - [ ] Synthetic court docs + baseline print to PDF
 - [ ] Incident 1B: staged spooler outage (Stop-Service Spooler) + capture the user-facing error
 
 ---
-## UPDATE 2026-12-04 (overnight run): how Chapter 1 was finished
+## Completed remediation | December 4, 2026
 - 01:33 Restored snapshot `02-toolkit-desktop` (before the feature toggle). The VM was healthy again, with the original problem still present.
 - Headless SSH set up (see LAB_LOG). Re-checked over SSH: `Get-Printer` count **0**, Spooler Running/Automatic, PDF feature **Enabled**, drivers list has no "Microsoft Print To PDF".
 - **Root cause found:** the PDF driver package isn't on disk. `C:\Windows\INF` has prnge001 and prnms002–015 but **no prnms009** (the Print-to-PDF driver). Toggling the feature had nothing to reinstall from, which explains 0x800f0922 and the hung restart.
