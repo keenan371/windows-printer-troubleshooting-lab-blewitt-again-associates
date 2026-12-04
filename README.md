@@ -1,5 +1,5 @@
 # Your Honor, We Can't Print!
-### Remote Printer Support & Troubleshooting Lab
+### Windows Printer Troubleshooting, Networking & Remote IT Support Lab
 **Keenan McGriff | Technical case study**
 
 <p align="center"><img src="assets/hero-wallpaper.png" alt="Courtroom hero art" width="85%"></p>
@@ -26,6 +26,21 @@ My goal is to demonstrate a repeatable approach to diagnosing printer failures, 
 
 ---
 
+## Evidence at a glance
+
+This case study demonstrates transferable Windows help desk and remote printer support skills. The recorded exercises use a file-backed printer, not physical Canon hardware.
+
+| Evidence | Demonstrated outcome |
+|---|---|
+| [Driver diagnosis](evidence/screenshots/02-diagnose-missing-pdf-driver.png) | Isolate a missing driver despite an enabled Windows feature |
+| [Printer creation](evidence/screenshots/03-build-printer.png) | Configure a driver, port and logical printer |
+| [Spooler failure](evidence/screenshots/05-spooler-stopped-failure.png) and [recovery](evidence/screenshots/06-spooler-fixed-reprint.png) | Diagnose and restore printing services |
+| [Paused queue](evidence/screenshots/07b-queue-gui-paused.png) and [recovery](evidence/screenshots/08-queue-resumed.png) | Restore queued jobs before considering destructive cleanup |
+| [DNS failure](evidence/screenshots/11b-dns-broken.png) and [recovery](evidence/screenshots/12-dns-fixed.png) | Distinguish IP connectivity from name resolution |
+| [Final verification](evidence/screenshots/14-final-verification.png) | Confirm service, queue and network recovery |
+
+For interview fundamentals, customer support workflows and hardware troubleshooting procedures, see the [technical support competency guide](03_CANON_JD_MAPPING.md). Procedures not executed in the VM are explicitly identified there.
+
 ## Technical competencies covered
 | Skill | Where | Help-desk use |
 |---|---|---|
@@ -34,7 +49,7 @@ My goal is to demonstrate a repeatable approach to diagnosing printer failures, 
 | Installing a built-in driver + creating a printer | Ch1 | Rebuild a missing printer |
 | Print Spooler stop/start/startup type | Ch1B, Ch2 | #1 classic "can't print" fix |
 | Clearing a stuck print queue | Ch2 | Jobs stuck "Printing…" forever |
-| Event Viewer / PrintService log (Event 307) | Ch1–5 | **Proof** a job printed |
+| Event Viewer / PrintService log (Event 307) | Ch1–5 | Verify Windows print pipeline completion (not physical output) |
 | IP, subnet mask, gateway, DHCP vs static | Ch3 | Interview networking basics |
 | Layered ping testing | Ch3 | Find *which* layer is broken |
 | Firewall profiles (Public vs Private) | Setup | Why remote access was blocked |
