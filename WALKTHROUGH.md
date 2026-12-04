@@ -1,6 +1,6 @@
-# Step-by-Step Walkthrough: Do This Lab Yourself
+# Windows Printer Troubleshooting | Reproducible Lab Walkthrough
 
-This guide is for someone who has never done printer support before. Follow it top to bottom and you'll get the same results. Every "You should see" block is **real output** from the run on **2026-12-04, 10:45–11:18 AM ET**, and every step links to its real screenshot in [`evidence/screenshots/`](evidence/screenshots/).
+I designed this walkthrough for anyone learning printer support, whether troubleshooting at home, supporting an office or preparing for a help desk interview. The recorded outputs are from the December 4, 2026 lab run; your environment may produce different addresses, timestamps or initial printer configurations. The exercises used AI-assisted remote execution, and the steps below allow independent manual reproduction.
 
 > **Story vs. real:** the law firm (Blewitt, Again & Associates LLP) and its "court exhibits" are made up. The Windows computer, commands, errors and logs are real.
 
@@ -25,12 +25,12 @@ This guide is for someone who has never done printer support before. Follow it t
 | About 2 hours the first time | Install ~45 min, lab ~45 min | — |
 
 **Key words (plain English)**
-- **VM (virtual machine):** a fake computer running in a window. If you break it, you roll it back.
+- **VM (virtual machine):** an isolated virtual computer that can be restored to a snapshot.
 - **Snapshot:** a save point for the VM. Take one before you break anything.
-- **Print Spooler:** the Windows "mailroom" service. It takes your document, holds it in line (the **queue**), and hands it to the printer.
+- **Print Spooler:** the Windows service that manages print jobs and queues.
 - **Driver:** a translator between Windows and a specific printer model.
 - **Port:** *where* the print job goes: a USB cable, a network address, or (in this lab) a file.
-- **Event 307:** the line Windows writes in its print log when a document **really** printed. It's our proof.
+- **Event 307:** the line Windows writes in its print log when a document **really** printed. It verifies completion within the Windows print pipeline, not physical paper output.
 
 ---
 
@@ -89,13 +89,13 @@ Get-Printer | Format-Table Name,DriverName,PortName -AutoSize
 "Printers found: " + (Get-Printer | Measure-Object).Count
 Get-Service Spooler | Format-Table Status,Name,StartType -AutoSize
 ```
-**You should see:**
+**Recorded lab result:**
 ```
 Printers found: 0
  Status Name    StartType
 Running Spooler Automatic
 ```
-**What it means:** the mailroom (spooler) is open, but there are **zero printers**. On a fresh Windows 11 you'd normally see *Microsoft Print to PDF*. Something's missing.
+**What it means:** the Print Spooler is running, but there are **zero printers**. On a fresh Windows 11 you'd normally see *Microsoft Print to PDF*. Something's missing.
 📸 [`01-start-no-printers.png`](evidence/screenshots/01-start-no-printers.png)
 
 ### Step 2: Find out why there are no printers
@@ -104,7 +104,7 @@ Get-WindowsOptionalFeature -Online -FeatureName Printing-PrintToPDFServices-Feat
 Test-Path C:\Windows\INF\prnms009.inf
 Get-PrinterDriver | Format-Table Name,MajorVersion -AutoSize
 ```
-**You should see:**
+**Recorded lab result:**
 ```
 State : Enabled
 False
@@ -124,7 +124,7 @@ Add-PrinterPort -Name "C:\BHC\PrintOutput\BlewittCourtroom.prn"      # a port th
 Add-Printer -Name "Blewitt-Courtroom-Printer" -DriverName "Generic / Text Only" -PortName "C:\BHC\PrintOutput\BlewittCourtroom.prn"
 Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus -AutoSize
 ```
-**You should see:**
+**Recorded lab result:**
 ```
 Blewitt-Courtroom-Printer Generic / Text Only C:\BHC\PrintOutput\BlewittCourtroom.prn  Normal
 ```
@@ -138,7 +138,7 @@ Start-Sleep 4
 Get-Content C:\BHC\PrintOutput\BlewittCourtroom.prn
 Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 20 | Where-Object Id -eq 307 | Select-Object -First 1 | Format-List TimeCreated,Id,Message
 ```
-**You should see:**
+**Recorded lab result:**
 ```
 EXHIBIT A - Baseline test page
 TimeCreated : 12/4/2026 10:54:11 AM
@@ -155,7 +155,7 @@ Get-Service Spooler | Format-Table Status,Name,StartType -AutoSize
 Get-Printer
 "EXHIBIT B - should fail" | Out-Printer -Name "Blewitt-Courtroom-Printer"
 ```
-**You should see:**
+**Recorded lab result:**
 ```
 Stopped Spooler Automatic
 Get-Printer : The spooler service is not reachable.  Ensure the spooler service is running.
@@ -173,7 +173,7 @@ Get-Service Spooler | Format-Table Status,Name,StartType -AutoSize
 Start-Sleep 4
 Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 20 | Where-Object Id -eq 307 | Select-Object -First 1 | Format-List TimeCreated,Id
 ```
-**You should see:** `Running Spooler Automatic`, the reprint in the output file, and **Event 307 at 10:57:22 AM**.
+**Recorded lab result:** `Running Spooler Automatic`, the reprint in the output file, and **Event 307 at 10:57:22 AM**.
 **Why `Set-Service … Automatic`?** If someone set the spooler to *Disabled*, starting it fixes today and it breaks again tomorrow. Fix the cause, not just the symptom.
 📸 [`06-spooler-fixed-reprint.png`](evidence/screenshots/06-spooler-fixed-reprint.png)
 
@@ -185,7 +185,7 @@ Get-Printer -Name "Blewitt-Courtroom-Printer" | Format-Table Name,PrinterStatus,
 Get-PrintJob -PrinterName "Blewitt-Courtroom-Printer" | Format-Table Id,DocumentName,JobStatus,SubmittedTime -AutoSize
 Get-ChildItem C:\Windows\System32\spool\PRINTERS | Format-Table Name,Length -AutoSize
 ```
-**You should see:**
+**Recorded lab result:**
 ```
 Blewitt-Courtroom-Printer  Paused  3
 FP00001.SHD 0 · FP00001.SPL 2088 · FP00002.SHD 0 · FP00002.SPL 2088 · FP00003.SHD 0 · FP00003.SPL 2088
@@ -201,8 +201,8 @@ Start-Sleep 8
 Get-Printer -Name "Blewitt-Courtroom-Printer" | Format-Table Name,PrinterStatus,JobCount -AutoSize
 Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 40 | Where-Object { $_.Id -eq 307 -and $_.TimeCreated -gt (Get-Date).AddMinutes(-3) } | Format-Table TimeCreated,Id
 ```
-**You should see:** `Normal 0`, and **three Event 307s at 11:02:10 AM**, one per stuck exhibit.
-**What it means:** always try the gentle fix first. Resuming keeps everyone's documents.
+**Recorded lab result:** `Normal 0`, and **three Event 307s at 11:02:10 AM**, one per stuck exhibit.
+**What it means:** I recommend trying the least disruptive remediation first. Resuming keeps everyone's documents.
 📸 [`08-queue-resumed.png`](evidence/screenshots/08-queue-resumed.png)
 
 ### Step 9: FIX (hard). Clear a jammed spool folder
@@ -214,7 +214,7 @@ Remove-Item C:\Windows\System32\spool\PRINTERS\* -Force
 Start-Service Spooler
 Get-Printer -Name "Blewitt-Courtroom-Printer" | Format-Table Name,PrinterStatus,JobCount -AutoSize
 ```
-**You should see:** `Paused 2` before → `Files left in spool folder: 0` → `Normal 0` after.
+**Recorded lab result:** `Paused 2` before → `Files left in spool folder: 0` → `Normal 0` after.
 ⚠️ **This deletes every waiting job for every user.** Tell people first, and ask them to resend.
 📸 [`09-clear-jammed-queue.png`](evidence/screenshots/09-clear-jammed-queue.png)
 
@@ -227,9 +227,9 @@ Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 6 | 
 **Observed events and interpretation:**
 | ID | Real message (shortened) | Meaning |
 |---|---|---|
-| 800 | job spooled | the job entered the line |
-| 303 | *Printer … was paused* | someone (us) paused it |
-| 304 | *Printer … was resumed* | it's moving again |
+| 800 | job spooled | the job entered the queue |
+| 303 | *Printer … was paused* | the printer was paused |
+| 304 | *Printer … was resumed* | the printer resumed processing |
 | 219 | *Copying printer driver package … prnms009.Inf failed … 0x800F024B* | the missing PDF driver from Step 2 |
 | 307 | *… was printed … Pages printed: 1* | **it really printed** |
 
@@ -254,7 +254,7 @@ Test-Connection 8.8.8.8 -Count 2          # still works
 Resolve-DnsName example.org               # timeout
 Test-Connection example.org -Count 1      # "No such host is known"
 ```
-**What it means:** **ping by IP works, ping by name fails = DNS problem.** That's the #1 "internet is down" call that isn't actually an internet problem. Lesson from the surprise: **check every DNS server the PC has, IPv6 included.**
+**What it means:** **ping by IP works, ping by name fails = DNS problem.** This is a useful distinction when diagnosing reported internet outages. Lesson from the surprise: **check every DNS server the PC has, IPv6 included.**
 📸 [`11b-dns-broken.png`](evidence/screenshots/11b-dns-broken.png)
 
 ### Step 12: FIX. DNS back to automatic
@@ -264,7 +264,7 @@ ipconfig /flushdns
 Resolve-DnsName microsoft.com -Type A
 Test-NetConnection microsoft.com -Port 443
 ```
-**You should see:** DNS back to `192.168.1.1`, `microsoft.com → 150.171.109.71`, `TcpTestSucceeded : True`.
+**Recorded lab result:** DNS back to `192.168.1.1`, `microsoft.com → 150.171.109.71`, `TcpTestSucceeded : True`.
 📸 [`12-dns-fixed.png`](evidence/screenshots/12-dns-fixed.png)
 
 ### Step 13: IP, subnet, gateway, DHCP (from the first run)
@@ -281,7 +281,7 @@ Get-Printer | Format-Table Name,DriverName,PrinterStatus,JobCount -AutoSize
 Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 5 | Where-Object Id -eq 307 | Select-Object -First 1 | Format-List TimeCreated,Id
 "DHCP: " + (Get-NetIPInterface -InterfaceAlias Ethernet -AddressFamily IPv4).Dhcp
 ```
-**You should see:** `Running Automatic` · `Normal 0` · **Event 307 at 11:17:51 AM** · `DHCP: Enabled` · IP `10.0.2.15`.
+**Recorded lab result:** `Running Automatic` · `Normal 0` · **Event 307 at 11:17:51 AM** · `DHCP: Enabled` · IP `10.0.2.15`.
 Take snapshot `99-case-dismissed`. Close the ticket ([`support-tickets/BHC-001.md`](support-tickets/BHC-001.md)).
 📸 [`14-final-verification.png`](evidence/screenshots/14-final-verification.png)
 
@@ -301,5 +301,5 @@ Take snapshot `99-case-dismissed`. Close the ticket ([`support-tickets/BHC-001.m
 | "Internet is down" | `ping 8.8.8.8` vs `ping google.com` | IP works, name fails → fix DNS, **check IPv6 DNS too** |
 | Network printer vanished | printer's IP still the same? | Static IP / DHCP reservation, `Test-NetConnection <ip> -Port 9100` |
 
-## How the screenshots were captured
+## How I documented the evidence
 Each step ran in a visible PowerShell window on the VM's desktop. The window header shows the step name, computer name, user and **clock time**. VirtualBox then saved a screenshot of the VM's screen, and a transcript of the same window was saved to text. Helper script: [`scripts/evidence-capture-helper.ps1`](scripts/evidence-capture-helper.ps1). Transcripts: [`evidence/transcripts/`](evidence/transcripts/).
