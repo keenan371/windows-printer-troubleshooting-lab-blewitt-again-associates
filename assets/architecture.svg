@@ -15,5 +15,5 @@
   <rect x="760" y="190" width="160" height="60" rx="8" fill="#101a18" stroke="#83bd9a"/><text x="772" y="217" fill="#fff" font-size="14">Generic / Text Only</text><text x="772" y="237" fill="#b4c8bb" font-size="12">driver (built-in)</text>
   <rect x="580" y="280" width="340" height="60" rx="8" fill="#101a18" stroke="#c5a36b"/><text x="595" y="307" fill="#fff" font-size="11">Port = file: C:\BHC\PrintOutput\BlewittCourtroom.prn</text><text x="595" y="327" fill="#b4c8bb" font-size="12">File output for verification</text>
   <g stroke="#73d7c9" stroke-width="2" fill="none"><path d="M290 175H380"/><path d="M550 220H580"/><path d="M730 220H760"/><path d="M840 250V280"/></g>
-  <text x="45" y="380" fill="#ff6b6b" font-size="13">Scope excludes physical printers, USB/Wi-Fi setup, Canon tools and macOS.</text>
+  <text x="45" y="380" fill="#ff6b6b" font-size="13">Scope excludes physical printers, USB/Wi-Fi setup, vendor utilities and macOS.</text>
 </svg>
