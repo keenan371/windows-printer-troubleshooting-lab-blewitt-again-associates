@@ -9,7 +9,7 @@ This guide is for someone who has never done printer support before. Follow it t
 ## Contents
 - [What you need](#what-you-need)
 - [Part A: Build the lab computer](#part-a-build-the-lab-computer)
-- [Part B (optional): Remote access with OpenSSH, and why we used it](#part-b-optional-remote-access-with-openssh-and-why-we-used-it)
+- [Part B (optional): Remote access with OpenSSH, and why I used it](#part-b-optional-remote-access-with-openssh-and-why-i-used-it)
 - [Part C: The lab, steps 1–15](#part-c-the-lab-steps-115)
 - [Part D: Clean up](#part-d-clean-up)
 - [Quick fix cheat sheet](#quick-fix-cheat-sheet)
@@ -46,10 +46,10 @@ This guide is for someone who has never done printer support before. Follow it t
 
 ---
 
-## Part B (optional): Remote access with OpenSSH, and why we used it
+## Part B (optional): Remote access with OpenSSH, and why I used it
 **You don't need this part.** Typing the commands in Part C into the VM's own PowerShell window works exactly the same.
 
-**Why we used it:** to get the test environment ready fast and capture clean, copy-paste-able output for every step, the commands in this run were sent **over SSH from the host laptop** (AI-assisted automation, run under my supervision). Every command is shown on screen in the VM and saved in a transcript, so nothing is hidden. My walkthrough video replays the same steps by hand.
+**Why I used it:** to get the test environment ready fast and capture clean, copy-paste-able output for every step, the commands in this run were sent **over SSH from the host laptop** (AI-assisted automation, run under my supervision). Every command is shown on screen in the VM and saved in a transcript, so nothing is hidden. The documented procedure can be reproduced manually.
 
 It's also a real help-desk skill: remote support means fixing a PC without walking to it.
 
@@ -61,7 +61,7 @@ Set-Service sshd -StartupType Automatic
 ```
 Then in VirtualBox: *Settings → Network → Advanced → Port Forwarding* → host `127.0.0.1:2223` → guest port `22`.
 
-**The real surprise we hit:** SSH was running but every connection hung. The cause:
+**Unexpected finding:** SSH was running but every connection hung. The cause:
 
 | Firewall rule | Allowed on | The VM's network was |
 |---|---|---|
@@ -112,7 +112,7 @@ False
 ```
 **What it means:** Windows **says** Print-to-PDF is turned on, but its driver file (`prnms009.inf`) **is not on the disk**. The setting is on, but the part it needs is gone. The log backs this up. Later in the lab, Windows logged **Event 219**: *"Copying printer driver package … prnms009.Inf failed … HRESULT 0x800F024B"*. It keeps trying and failing every time the spooler starts.
 
-**What we tried first (and why we didn't keep it):** turning the feature off and on failed with error **0x800f0922** and left Windows stuck waiting on a restart. We rolled back with a snapshot. Lesson: *don't fight a broken component when Windows already has a working one built in.*
+**Initial remediation attempt and rollback:** turning the feature off and on failed with error **0x800f0922** and left Windows stuck waiting on a restart. The VM was restored from a snapshot. Lesson: *don't fight a broken component when Windows already has a working one built in.*
 📸 [`02-diagnose-missing-pdf-driver.png`](evidence/screenshots/02-diagnose-missing-pdf-driver.png) · first-run screenshots in [`screenshots/`](screenshots/) (`ch1-*`)
 
 ### Step 3: Build a working printer from built-in parts
@@ -128,7 +128,7 @@ Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus -AutoSize
 ```
 Blewitt-Courtroom-Printer Generic / Text Only C:\BHC\PrintOutput\BlewittCourtroom.prn  Normal
 ```
-**What it means:** a printer = **driver** (translator) + **port** (destination). We have no physical printer, so the port is a file. Whatever "prints" lands in that file, and we can open it to prove it worked.
+**What it means:** a printer = **driver** (translator) + **port** (destination). I used a file-backed port because no physical printer was available. Whatever "prints" lands in that file, and the output can be inspected to verify printing.
 📸 [`03-build-printer.png`](evidence/screenshots/03-build-printer.png)
 
 ### Step 4: Baseline print (prove it works *before* you break it)
@@ -150,7 +150,7 @@ Message     : Document 2, Print Document owned by bhcadmin ... was printed on Bl
 
 ### Step 5: INCIDENT. The Print Spooler goes down
 ```powershell
-Stop-Service Spooler -Force                                   # we break it on purpose
+Stop-Service Spooler -Force                                   # staged service outage
 Get-Service Spooler | Format-Table Status,Name,StartType -AutoSize
 Get-Printer
 "EXHIBIT B - should fail" | Out-Printer -Name "Blewitt-Courtroom-Printer"
@@ -224,7 +224,7 @@ Get-Printer -Name "Blewitt-Courtroom-Printer" | Format-List Name,DriverName,Port
 Get-PrinterDriver -Name "Generic / Text Only" | Format-List Name,MajorVersion,InfPath
 Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 6 | Format-Table TimeCreated,Id
 ```
-**Events we really saw, and what they mean:**
+**Observed events and interpretation:**
 | ID | Real message (shortened) | Meaning |
 |---|---|---|
 | 800 | job spooled | the job entered the line |
@@ -271,7 +271,7 @@ Test-NetConnection microsoft.com -Port 443
 See [`troubleshooting/CH3_network_witness.md`](troubleshooting/CH3_network_witness.md) for the real `ipconfig /all` breakdown, the layered ping test (loopback → self → gateway → internet → DNS → port), and the DHCP → static → DHCP switch. Printers should get a **static IP or a DHCP reservation**, so their address never moves.
 
 ### Step 14: How the lab was driven remotely
-Covered in [Part B](#part-b-optional-remote-access-with-openssh-and-why-we-used-it). 📸 [`13-why-openssh.png`](evidence/screenshots/13-why-openssh.png)
+Covered in [Part B](#part-b-optional-remote-access-with-openssh-and-why-i-used-it). 📸 [`13-why-openssh.png`](evidence/screenshots/13-why-openssh.png)
 
 ### Step 15: Final verification (case dismissed)
 ```powershell
