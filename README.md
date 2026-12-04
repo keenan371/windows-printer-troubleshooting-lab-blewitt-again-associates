@@ -1,9 +1,10 @@
 # Your Honor, We Can't Print!
-### Remote Printer Support & Troubleshooting Lab · BlueHippoCyber
+### Remote Printer Support & Troubleshooting Lab
+**Keenan McGriff | Technical case study**
 
 <p align="center"><img src="assets/hero-wallpaper.png" alt="Courtroom hero art" width="85%"></p>
 
-> **Incident scenario:** A fictional law firm reports a printing failure before a court hearing. Support ticket BHC-001 tracks diagnosis, remediation and verification in an isolated Windows 11 virtual environment.
+> **Incident scenario:** I designed this lab around a fictional support incident: Blewitt, Again & Associates LLP contacts BlueHippoCyber after a printing failure threatens an upcoming court hearing. Support ticket BHC-001 tracks diagnosis, remediation and verification in an isolated Windows 11 virtual environment.
 
 **Status:** Lab exercises completed · First run 2026-12-04 2:12–2:26 AM ET · **Evidence re-walk 10:45–11:18 AM ET** (16 real screenshots + transcripts)
 
@@ -14,7 +15,7 @@
 ## Methodology and execution
 - The environment is a Windows 11 VM in VirtualBox; the client scenario is fictional.
 - I directed the lab scope and environment setup. AI-assisted automation executed and captured portions of the troubleshooting exercises remotely over SSH, including unattended runs. The repository preserves actual VM outputs, screenshots and transcripts.
-- **Why SSH:** remote support is part of the job, and setting it up taught me a real lesson about firewall profiles (Windows' SSH rule only allows *Private* networks, and the VM was on *Public*). See [WALKTHROUGH Part B](WALKTHROUGH.md#part-b-optional-remote-access-with-openssh-and-why-we-used-it).
+- **Why SSH:** remote support is part of the job, and setting it up taught me a real lesson about firewall profiles (Windows' SSH rule only allows *Private* networks, and the VM was on *Public*). See [WALKTHROUGH Part B](WALKTHROUGH.md#part-b-optional-remote-access-with-openssh-and-why-i-used-it).
 - The walkthrough provides a reproducible procedure for independent hands-on practice.
 
 ---
@@ -65,7 +66,7 @@ Get-WindowsOptionalFeature -Online -FeatureName Printing-PrintToPDFServices-Feat
 Get-PrinterDriver                # "Microsoft Print To PDF" driver is missing
 Get-ChildItem C:\Windows\INF -Filter 'prnms009*'   # PDF driver file: not on disk
 ```
-**What it means:** the spooler was fine. Windows *said* Print-to-PDF was on, but its driver files were never installed. First try (turn the feature off and on) failed with **0x800f0922** and left Windows waiting on a restart that hung. We rolled back with a snapshot and fixed it a better way:
+**What it means:** the spooler was fine. Windows *said* Print-to-PDF was on, but its driver files were never installed. First try (turn the feature off and on) failed with **0x800f0922** and left Windows waiting on a restart that hung. The VM was restored from a snapshot before an alternative remediation:
 
 ```powershell
 Add-PrinterDriver -Name 'Generic / Text Only'     # built-in driver (prnge001.inf), nothing downloaded
@@ -108,7 +109,7 @@ Set-Service Spooler -StartupType Automatic  # comes back after reboot
 ```
 Verified: reprint → `Event 307 · 2:19:39 AM`.
 
-**Incident 2 (staged): stuck queue.** We paused the printer and sent 3 fictional exhibits.
+**Incident 2 (staged): stuck queue.** The exercise paused the printer and submitted three synthetic documents.
 ```
 Name                      PrinterStatus JobCount
 Blewitt-Courtroom-Printer        Paused        3
@@ -223,7 +224,7 @@ Full ticket: [`support-tickets/BHC-001.md`](support-tickets/BHC-001.md). Status 
 - **USB** and **Wi-Fi** printer setup (no hardware), and the **network printer** demo (Ch4)
 - **Canon-specific** drivers and tools, and **Mac**
 - A live **phone call** with a customer
-- **Print to PDF:** this evaluation image's PDF driver files were missing, so we used Windows' built-in *Generic / Text Only* driver printing to a file instead
+- **Print to PDF:** this evaluation image's PDF driver files were missing, so the lab used Windows' built-in *Generic / Text Only* driver printing to a file instead
 - The commands were sent over SSH with AI-assisted automation (see [Methodology and execution](#methodology-and-execution)). The walkthrough documents the procedure for manual reproduction.
 - Service start/stop events (7036) didn't appear in this build's System log, so the timing came from PrintService events instead
 
