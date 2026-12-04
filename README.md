@@ -1,60 +1,25 @@
-<p align="center"><img src="assets/banner-animated.svg" alt="Your Honor, We Can't Print! animated banner" width="100%"></p>
-
 # Your Honor, We Can't Print!
 ### Remote Printer Support & Troubleshooting Lab · BlueHippoCyber
 
 <p align="center"><img src="assets/hero-wallpaper.png" alt="Courtroom hero art" width="85%"></p>
 
-> **Story (made up):** Blewitt, Again & Associates LLP is a pretend law firm. At 8:30 AM their court papers won't print, and the hearing is at 9:00. They call BlueHippoCyber, *again*. Ticket **BHC-001**.
->
-> **Everything else is real.** Real Windows 11 computer (inside VirtualBox), real commands, real results. Nothing is faked. Anything we could not really do is listed in [What we could NOT test](#-what-we-could-not-test).
+> **Incident scenario:** A fictional law firm reports a printing failure before a court hearing. Support ticket BHC-001 tracks diagnosis, remediation and verification in an isolated Windows 11 virtual environment.
 
-**Status:** ✅ Lab complete · First run 2026-12-04 2:12–2:26 AM ET · **Evidence re-walk 10:45–11:18 AM ET** (16 real screenshots + transcripts)
+**Status:** Lab exercises completed · First run 2026-12-04 2:12–2:26 AM ET · **Evidence re-walk 10:45–11:18 AM ET** (16 real screenshots + transcripts)
 
-> 👉 **Want to do it yourself?** Follow [**WALKTHROUGH.md**](WALKTHROUGH.md), the step-by-step guide.
-> 🧾 **Want the proof?** See [**EVIDENCE_CHECKLIST.md**](EVIDENCE_CHECKLIST.md). Every claim maps to a screenshot or transcript.
+**Project documentation:** [Reproduction walkthrough](WALKTHROUGH.md) · [Evidence checklist](EVIDENCE_CHECKLIST.md) · [Execution log](LAB_LOG.md)
 
 ---
 
-## 📚 Table of contents
-0. [How this lab was run (read this first)](#-how-this-lab-was-run-read-this-first)
-1. [The story in kid words](#-the-story-in-kid-words)
-2. [What I learned (skills)](#-what-i-learned-skills)
-3. [The setup](#-the-setup)
-4. [Chapter 1: The Courtroom Crisis](#chapter-1-the-courtroom-crisis)
-5. [Chapter 2: The Usual Suspects](#chapter-2-the-usual-suspects)
-6. [Chapter 3: The Network Witness](#chapter-3-the-network-witness)
-7. [Chapter 4: The Printer That Wasn't There](#chapter-4-the-printer-that-wasnt-there)
-8. [Chapter 5: Case Dismissed](#chapter-5-case-dismissed)
-9. [The support ticket](#-the-support-ticket)
-10. [Every command I used](#-every-command-i-used)
-11. [What we could NOT test](#-what-we-could-not-test)
-12. [Lessons learned](#-lessons-learned)
-13. [Sources](#-sources)
-
----
-
-## 🔍 How this lab was run (read this first)
-- **The computer is real:** a Windows 11 VM in VirtualBox. **The firm is made up.**
-- **How commands got in:** to stand up the environment fast and capture clean evidence, commands were sent to the VM **over SSH from the host laptop**, using AI-assisted automation that I supervised. Each step ran in a **visible PowerShell window on the VM's desktop** with the clock showing, was screenshotted, and was saved as a transcript. Nothing was typed into a doc after the fact.
+## Methodology and execution
+- The environment is a Windows 11 VM in VirtualBox; the client scenario is fictional.
+- I directed the lab scope and environment setup. AI-assisted automation executed and captured portions of the troubleshooting exercises remotely over SSH, including unattended runs. The repository preserves actual VM outputs, screenshots and transcripts.
 - **Why SSH:** remote support is part of the job, and setting it up taught me a real lesson about firewall profiles (Windows' SSH rule only allows *Private* networks, and the VM was on *Public*). See [WALKTHROUGH Part B](WALKTHROUGH.md#part-b-optional-remote-access-with-openssh-and-why-we-used-it).
-- **Hands-on proof:** my walkthrough video repeats the lab by hand, and [WALKTHROUGH.md](WALKTHROUGH.md) lets anyone reproduce it.
+- The walkthrough provides a reproducible procedure for independent hands-on practice.
 
 ---
 
-## 🧸 The story in kid words
-A computer wanted to print a paper for the judge. But it couldn't.
-
-We played detective:
-1. **Is there even a printer?** No! The computer had *zero* printers. So we gave it one.
-2. **Is the printer helper awake?** Windows has a helper called the **Print Spooler**. It holds papers in a line and sends them to the printer. We put it to sleep on purpose, and printing broke. We woke it up, and printing worked again.
-3. **Is the line stuck?** We froze the printer and three papers got stuck in line. We cleared the line, and papers flowed again.
-4. **Can the computer talk to the world?** We checked its address (like a house number), its street (subnet), and its door to the outside (the router). Everything answered.
-5. **Case closed.** The judge's paper printed. ✅
-
----
-
-## 🧠 What I learned (skills)
+## Technical competencies covered
 | Skill | Where | Help-desk use |
 |---|---|---|
 | Remote support over SSH + PowerShell | All chapters | Fix a PC without walking to it |
@@ -70,7 +35,7 @@ We played detective:
 
 ---
 
-## 🧰 The setup
+## Lab environment
 <p align="center"><img src="assets/architecture.svg" alt="Lab architecture diagram" width="90%"></p>
 
 | Thing | Real value |
@@ -82,16 +47,14 @@ We played detective:
 | "Paper" | A printer port that writes to a file: `C:\BHC\PrintOutput\BlewittCourtroom.prn` |
 | Safety | VirtualBox snapshots before every break (`00-clean-install` … `99-case-dismissed`) |
 
-📸 Evidence: [`13-why-openssh.png`](evidence/screenshots/13-why-openssh.png)
+Evidence: [`13-why-openssh.png`](evidence/screenshots/13-why-openssh.png)
 
 **Setup surprise (real):** SSH was installed and running but connections hung. `Get-NetFirewallRule` showed Windows' SSH rule only works on **Private** networks, and the VM's network was **Public**. Fix: a rule allowing TCP 22 on any profile. Lesson: *firewall profile matters.*
 
 ---
 
-## Chapter 1: The Courtroom Crisis
+## Incident 1: The Courtroom Crisis
 <img src="assets/scene-01-courtroom-crisis.png" alt="Chapter 1 art" width="70%">
-
-**Kid version:** We looked for the printer. There wasn't one! We found out why, then built a new printer from parts Windows already had.
 
 **Incident 1A (REAL, not staged): no printers at all**
 ```powershell
@@ -134,10 +97,8 @@ Details: [`troubleshooting/CH1_courtroom_crisis.md`](troubleshooting/CH1_courtro
 
 ---
 
-## Chapter 2: The Usual Suspects
+## Incident 2: The Usual Suspects
 <img src="assets/scene-02-usual-suspects.png" alt="Chapter 2 art" width="70%">
-
-**Kid version:** We woke up the sleepy helper. Then we jammed the line on purpose and cleaned it out.
 
 **Fix the spooler**
 ```powershell
@@ -153,7 +114,7 @@ Name                      PrinterStatus JobCount
 Blewitt-Courtroom-Printer        Paused        3
 spool\PRINTERS: FP00001.SPL 2088 · FP00002.SPL 2088 · FP00003.SPL 2104
 ```
-**Fix (the help-desk classic):**
+**Fix (Queue remediation):**
 ```powershell
 Stop-Service Spooler -Force
 Get-ChildItem C:\Windows\System32\spool\PRINTERS | Remove-Item -Force   # files left: 0
@@ -161,7 +122,7 @@ Start-Service Spooler
 # resume printer (WMI Resume → ReturnValue 0)
 ```
 Verified: `PrinterStatus Normal · JobCount 0` · test print `Event 307 · 2:21:19 AM`.
-⚠️ In a real office, deleting spool files deletes **everyone's** waiting jobs. Tell users first.
+**Operational caution:** In a real office, deleting spool files deletes **everyone's** waiting jobs. Tell users first.
 
 **Re-walk adds the gentle fix first:** *Resume* the printer → all 3 jobs printed (3× Event 307 at 11:02:10), nobody's documents lost. Clear the spool folder only when resume fails.
 
@@ -171,32 +132,30 @@ Details: [`troubleshooting/CH2_usual_suspects.md`](troubleshooting/CH2_usual_sus
 
 ---
 
-## Chapter 3: The Network Witness
+## Incident 3: The Network Witness
 <img src="assets/scene-03-network-witness.png" alt="Chapter 3 art" width="70%">
 <p align="center"><img src="assets/network-diagram.svg" alt="Router vs switch and lab network diagram" width="90%"></p>
 
-**Kid version:** Every computer has a house number (IP address). The subnet mask says which houses are on your street. The router is the door to the rest of the world. DHCP is a helper that hands out house numbers automatically.
-
-| What | Real value from `ipconfig /all` | Kid meaning |
+| What | Real value from `ipconfig /all` | Technical purpose |
 |---|---|---|
-| IPv4 address | `10.0.2.15` | my house number |
-| Subnet mask | `255.255.255.0` (/24) | my street is 10.0.2.x |
-| Default gateway | `10.0.2.2` | the door to the world (router) |
-| DHCP enabled / server | `Yes` / `10.0.2.2` | the address hand-out helper |
-| DNS server | `192.168.1.1` | the phone book for names |
-| MAC (VM / gateway) | `08-00-27-7C-55-C4` / `52-55-0a-00-02-02` | the name tag on the network card |
+| IPv4 address | `10.0.2.15` | Host IPv4 address |
+| Subnet mask | `255.255.255.0` (/24) | Local subnet |
+| Default gateway | `10.0.2.2` | Default route |
+| DHCP enabled / server | `Yes` / `10.0.2.2` | Automatic address assignment |
+| DNS server | `192.168.1.1` | Name resolution |
+| MAC (VM / gateway) | `08-00-27-7C-55-C4` / `52-55-0a-00-02-02` | Link-layer identifier |
 
 **Router vs switch:** a **switch** connects devices *inside one network* and delivers by MAC address. A **router** connects *different networks* (office ↔ internet) and delivers by IP address. A home "router" box is usually router + switch + Wi-Fi in one. In this lab, VirtualBox NAT plays router and DHCP server. There's no separate physical switch.
 
 **Layered ping test, from inside out (all real):**
 | Step | Target | Result | If it failed… |
 |---|---|---|---|
-| 1 | `127.0.0.1` loopback | 0 ms ✅ | Windows network stack broken |
-| 2 | `10.0.2.15` (me) | 0 ms ✅ | adapter/IP problem |
-| 3 | `10.0.2.2` gateway | 1 ms ✅ | cable / Wi-Fi / switch / router |
-| 4 | `8.8.8.8` internet | 29–34 ms ✅ | router or ISP |
-| 5 | `microsoft.com` name | 150.171.109.115 ✅ | **DNS** |
-| 6 | port 443 | `TcpTestSucceeded: True` ✅ | firewall / service |
+| 1 | `127.0.0.1` loopback | 0 ms Pass | Windows network stack broken |
+| 2 | `10.0.2.15` (me) | 0 ms Pass | adapter/IP problem |
+| 3 | `10.0.2.2` gateway | 1 ms Pass | cable / Wi-Fi / switch / router |
+| 4 | `8.8.8.8` internet | 29–34 ms Pass | router or ISP |
+| 5 | `microsoft.com` name | 150.171.109.115 Pass | **DNS** |
+| 6 | port 443 | `TcpTestSucceeded: True` Pass | firewall / service |
 
 **DHCP → static → DHCP (real):**
 ```
@@ -206,7 +165,7 @@ Details: [`troubleshooting/CH2_usual_suspects.md`](troubleshooting/CH2_usual_sus
 ```
 Why printers usually get a **static IP or DHCP reservation**: if a printer's address changes, every PC pointing at the old address can't find it.
 
-**DNS incident (re-walk, real):** I pointed DNS at a dead server, but websites *still* loaded. Windows had a second DNS server on **IPv6** and quietly used it. After breaking both: `ping 8.8.8.8` ✅, `example.org` ❌ *"No such host is known"*, which means it's a DNS problem. Reset + flush fixed it (port 443 `True`). **Lesson: check every DNS server, IPv6 included.**
+**DNS incident (re-walk, real):** I pointed DNS at a dead server, but websites *still* loaded. Windows had a second DNS server on **IPv6** and quietly used it. After breaking both: `ping 8.8.8.8` Pass, `example.org` Fail *"No such host is known"*, which means it's a DNS problem. Reset + flush fixed it (port 443 `True`). **Lesson: check every DNS server, IPv6 included.**
 
 <img src="evidence/screenshots/11b-dns-broken.png" alt="Real screenshot: IP works, name fails" width="80%">
 
@@ -214,7 +173,7 @@ Details: [`troubleshooting/CH3_network_witness.md`](troubleshooting/CH3_network_
 
 ---
 
-## Chapter 4: The Printer That Wasn't There
+## Incident 4: The Printer That Wasn't There
 <img src="assets/scene-04-printer-not-there.png" alt="Chapter 4 art" width="70%">
 
 **Status: explained, not run.** This lab has no network printer, and the scope was trimmed to the 45-minute version, so the dead-IP-port demo (`Test-NetConnection <ip> -Port 9100`) was **not performed**. No results are claimed. How the three connection types work:
@@ -227,7 +186,7 @@ Details: [`troubleshooting/CH3_network_witness.md`](troubleshooting/CH3_network_
 
 ---
 
-## Chapter 5: Case Dismissed
+## Incident 5: Case Dismissed
 <img src="assets/scene-05-case-dismissed.png" alt="Chapter 5 art" width="70%">
 
 **Final verification (real, 2:26:29 AM):**
@@ -247,37 +206,37 @@ Snapshot saved: `99-case-dismissed`.
 
 ---
 
-## 🎫 The support ticket
+## Support ticket
 <img src="assets/scene-06-ticket-resolved.png" alt="Ticket resolved art" width="55%">
 
 Full ticket: [`support-tickets/BHC-001.md`](support-tickets/BHC-001.md). Status **Resolved**.
 
 ---
 
-## ⌨️ Every command I used
+## Command reference
 [`COMMANDS.md`](COMMANDS.md) lists each command, what it does, and why. The runnable copy is [`scripts/lab-commands.ps1`](scripts/lab-commands.ps1).
 
 ---
 
-## 🚫 What we could NOT test
+## Scope limitations
 - A **physical printer** (paper jams, toner/ink, print heads, firmware, control panel)
 - **USB** and **Wi-Fi** printer setup (no hardware), and the **network printer** demo (Ch4)
 - **Canon-specific** drivers and tools, and **Mac**
 - A live **phone call** with a customer
 - **Print to PDF:** this evaluation image's PDF driver files were missing, so we used Windows' built-in *Generic / Text Only* driver printing to a file instead
-- The commands were sent over SSH with AI-assisted automation (see [How this lab was run](#-how-this-lab-was-run-read-this-first)). The hands-on replay is the walkthrough video.
+- The commands were sent over SSH with AI-assisted automation (see [Methodology and execution](#methodology-and-execution)). The walkthrough documents the procedure for manual reproduction.
 - Service start/stop events (7036) didn't appear in this build's System log, so the timing came from PrintService events instead
 
 ---
 
-## 🎓 Lessons learned
+## Lessons learned
 See [`lessons-learned.md`](lessons-learned.md).
 
 <img src="assets/scene-07-lessons-learned.png" alt="Lessons learned art" width="60%">
 
 ---
 
-## 🔗 Sources
+## References
 - Microsoft Learn, PrintManagement module (Get-Printer, Add-Printer, Add-PrinterDriver, Add-PrinterPort, Get-PrintJob): https://learn.microsoft.com/powershell/module/printmanagement/
 - Microsoft Learn, Out-Printer: https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/out-printer
 - Microsoft Learn, Get-WinEvent: https://learn.microsoft.com/powershell/module/microsoft.powershell.diagnostics/get-winevent
