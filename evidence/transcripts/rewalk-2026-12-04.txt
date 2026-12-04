@@ -1,0 +1,467 @@
+BHC Printer Support Lab - real PowerShell transcripts
+VM: BHC-PRINTLAB (Windows 11 Enterprise LTSC Evaluation, build 26100), user bhcadmin
+Run: 2026-12-04 10:45-11:18 AM ET. Exported from C:\BHC\evidence\*.txt (Start-Transcript).
+Trimmed for reading only: transcript header/footer boilerplate, extra blank lines, PowerShell
+error-position lines (At line:/+ ~~~), and one long table expression shortened to {...}.
+Lines marked "Follow-up" came from extra SSH checks in the same session. No values were changed.
+
+#####FILE ev01-start-no-printers
+PS C:\> Get-ComputerInfo -Property OsName,OsBuildNumber,CsName | Format-List
+
+OsName        : Microsoft Windows 11 Enterprise LTSC Evaluation
+OsBuildNumber : 26100
+CsName        : BHC-PRINTLAB
+
+PS C:\> Get-Printer | Format-Table Name,DriverName,PortName -AutoSize
+
+PS C:\> "Printers found: " + (Get-Printer | Measure-Object).Count
+Printers found: 0
+
+PS C:\> Get-Service Spooler | Format-Table Status,Name,StartType -AutoSize
+
+ Status Name    StartType
+ ------ ----    ---------
+Running Spooler Automatic
+
+#####FILE ev02-diagnose-missing-pdf-driver
+=== BHC Printer Support Lab | Step 2: Why are there no printers? ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 10:51:44
+
+PS C:\> Get-WindowsOptionalFeature -Online -FeatureName Printing-PrintToPDFServices-Features | Format-List FeatureName,State
+
+FeatureName : Printing-PrintToPDFServices-Features
+State       : Enabled
+
+PS C:\> Test-Path C:\Windows\INF\prnms009.inf
+False
+PS C:\> Get-PrinterDriver | Format-Table Name,MajorVersion -AutoSize
+
+Name                                                    MajorVersion
+----                                                    ------------
+Universal Print Class Driver                                       4
+Microsoft Virtual Print Class Driver                               4
+Microsoft IPP Class Driver                                         4
+Microsoft enhanced Point and Print compatibility driver            3
+Microsoft enhanced Point and Print compatibility driver            3
+
+PS C:\> Get-PrinterPort | Format-Table Name -AutoSize
+
+Name
+----
+COM1:
+COM2:
+COM3:
+COM4:
+FILE:
+LPT1:
+LPT2:
+LPT3:
+PORTPROMPT:
+
+#####FILE ev03-build-printer
+=== BHC Printer Support Lab | Step 3: Build the courtroom printer (built-in driver + file port) ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 10:52:55
+
+PS C:\> wevtutil sl Microsoft-Windows-PrintService/Operational /e:true; "PrintService Operational log enabled: " + (Get-WinEvent -ListLog Microsoft-Windows-PrintService/Operational).IsEnabled
+
+PrintService Operational log enabled: True
+PS C:\> Add-PrinterDriver -Name "Generic / Text Only"
+PS C:\> New-Item C:\BHC\PrintOutput -ItemType Directory -Force | Select-Object FullName
+
+FullName
+--------
+C:\BHC\PrintOutput
+
+PS C:\> Add-PrinterPort -Name "C:\BHC\PrintOutput\BlewittCourtroom.prn"
+PS C:\> Add-Printer -Name "Blewitt-Courtroom-Printer" -DriverName "Generic / Text Only" -PortName "C:\BHC\PrintOutput\BlewittCourtroom.prn"
+PS C:\> Get-Printer | Format-Table Name,DriverName,PortName,PrinterStatus -AutoSize
+
+Name                      DriverName          PortName                                PrinterStatus
+----                      ----------          --------                                -------------
+Blewitt-Courtroom-Printer Generic / Text Only C:\BHC\PrintOutput\BlewittCourtroom.prn        Normal
+
+#####FILE ev04-baseline-print
+=== BHC Printer Support Lab | Step 4: Baseline test print (prove it works BEFORE breaking it) ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 10:54:02
+
+PS C:\> "BLEWITT, AGAIN & ASSOCIATES LLP (fictional)","EXHIBIT A - Baseline test page","Printed: $(Get-Date)" | Out-Printer -Name "Blewitt-Courtroom-Printer"
+PS C:\> Start-Sleep 4
+PS C:\> Get-Item C:\BHC\PrintOutput\BlewittCourtroom.prn | Format-Table Name,Length,LastWriteTime -AutoSize
+
+Name                 Length LastWriteTime
+----                 ------ -------------
+BlewittCourtroom.prn    141 12/4/2026 10:54:11 AM
+
+PS C:\> Get-Content C:\BHC\PrintOutput\BlewittCourtroom.prn
+
+          BLEWITT, AGAIN & ASSOCIATES LLP (fictional)
+          EXHIBIT A - Baseline test page
+          Printed: 12/04/2026 10:54:02
+PS C:\> Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 20 | Where-Object Id -eq 307 | Select-Object -First 1 | Format-List TimeCreated,Id,Message
+
+TimeCreated : 12/4/2026 10:54:11 AM
+Id          : 307
+Message     : Document 2, Print Document owned by bhcadmin on \\BHC-PRINTLAB was printed on
+              Blewitt-Courtroom-Printer through port C:\BHC\PrintOutput\BlewittCourtroom.prn.  Size in bytes:
+              1664. Pages printed: 1. No user action is required.
+
+#####FILE ev05-spooler-stopped-failure
+=== BHC Printer Support Lab | Step 5: INCIDENT - stop the Print Spooler and watch printing fail ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 10:55:37
+
+PS C:\> Stop-Service Spooler -Force
+PS C:\> Get-Service Spooler | Format-Table Status,Name,StartType -AutoSize
+
+ Status Name    StartType
+ ------ ----    ---------
+Stopped Spooler Automatic
+
+PS C:\> Get-Printer
+Get-Printer : The spooler service is not reachable.  Ensure the spooler service is running.
+    + CategoryInfo          : NotSpecified: (MSFT_Printer:ROOT/StandardCimv2/MSFT_Printer) [Get-Printer], CimException
+    + FullyQualifiedErrorId : HRESULT 0x800706ba,Get-Printer
+
+PS C:\> "EXHIBIT B - should fail" | Out-Printer -Name "Blewitt-Courtroom-Printer"
+PS>TerminatingError(out-lineoutput): "Settings to access printer 'Blewitt-Courtroom-Printer' are not valid."
+Settings to access printer 'Blewitt-Courtroom-Printer' are not valid.
+
+#####FILE ev06-spooler-fixed-reprint
+=== BHC Printer Support Lab | Step 6: FIX - start the spooler, lock it to Automatic, reprint, verify ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 10:57:10
+
+PS C:\> Start-Service Spooler
+PS C:\> Set-Service Spooler -StartupType Automatic
+PS C:\> Get-Service Spooler | Format-Table Status,Name,StartType -AutoSize
+
+ Status Name    StartType
+ ------ ----    ---------
+Running Spooler Automatic
+
+PS C:\> Get-Printer | Format-Table Name,PrinterStatus -AutoSize
+
+Name                      PrinterStatus
+----                      -------------
+Blewitt-Courtroom-Printer        Normal
+
+PS C:\> "EXHIBIT B - Reprint after spooler fix","Printed: $(Get-Date)" | Out-Printer -Name "Blewitt-Courtroom-Printer"
+PS C:\> Start-Sleep 4
+PS C:\> Get-Content C:\BHC\PrintOutput\BlewittCourtroom.prn
+
+          EXHIBIT B - Reprint after spooler fix
+          Printed: 12/04/2026 10:57:19
+PS C:\> Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 20 | Where-Object Id -eq 307 | Select-Object -First 1 | Format-List TimeCreated,Id,Message
+
+TimeCreated : 12/4/2026 10:57:22 AM
+Id          : 307
+Message     : Document 2, Print Document owned by bhcadmin on \\BHC-PRINTLAB was printed on
+              Blewitt-Courtroom-Printer through port C:\BHC\PrintOutput\BlewittCourtroom.prn.  Size in bytes:
+              1312. Pages printed: 1. No user action is required.
+
+#####FILE ev07-queue-paused
+=== BHC Printer Support Lab | Step 7: INCIDENT - printer paused, 3 court exhibits stuck in the queue ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 10:58:17
+
+PS C:\> Get-CimInstance Win32_Printer | Where-Object Name -eq "Blewitt-Courtroom-Printer" | Invoke-CimMethod -MethodName Pause | Select-Object ReturnValue
+
+ReturnValue
+-----------
+          0
+
+PS C:\> 1..3 | ForEach-Object { "EXHIBIT C-$_ - filed $(Get-Date)" | Out-Printer -Name "Blewitt-Courtroom-Printer" }
+PS C:\> Start-Sleep 3
+PS C:\> Get-Printer -Name "Blewitt-Courtroom-Printer" | Format-Table Name,PrinterStatus,JobCount -AutoSize
+
+Name                      PrinterStatus JobCount
+----                      ------------- --------
+Blewitt-Courtroom-Printer        Paused        3
+
+PS C:\> Get-PrintJob -PrinterName "Blewitt-Courtroom-Printer" | Format-Table Id,DocumentName,JobStatus,SubmittedTime -AutoSize
+
+Id DocumentName JobStatus SubmittedTime
+-- ------------ --------- -------------
+ 3 document        Normal 12/4/2026 10:58:21 AM
+ 4 document        Normal 12/4/2026 10:58:22 AM
+ 5 document        Normal 12/4/2026 10:58:24 AM
+
+PS C:\> Get-ChildItem C:\Windows\System32\spool\PRINTERS | Format-Table Name,Length -AutoSize
+
+Name        Length
+----        ------
+FP00001.SHD      0
+FP00001.SPL   2088
+FP00002.SHD      0
+FP00002.SPL   2088
+FP00003.SHD      0
+FP00003.SPL   2088
+
+#####FILE ev07b-queue-gui
+=== BHC Printer Support Lab | Step 7b: Same stuck queue, seen the way the user sees it ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 11:00:01
+
+PS C:\> Start-Process rundll32.exe -ArgumentList "printui.dll,PrintUIEntry /o /n `"Blewitt-Courtroom-Printer`""
+PS C:\> Start-Sleep 3
+PS C:\> "Queue window opened (Printer > See what is printing)"
+Queue window opened (Printer > See what is printing)
+(Screenshot 07b: window title "Blewitt-Courtroom-Printer - Paused", status bar "3 document(s) in queue")
+
+#####FILE ev08-queue-resumed
+=== BHC Printer Support Lab | Step 8: FIX - resume the printer, watch the 3 stuck exhibits print ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 11:02:08
+
+PS C:\> Get-CimInstance Win32_Printer | Where-Object Name -eq "Blewitt-Courtroom-Printer" | Invoke-CimMethod -MethodName Resume | Select-Object ReturnValue
+
+ReturnValue
+-----------
+          0
+
+PS C:\> Start-Sleep 8
+PS C:\> Get-Printer -Name "Blewitt-Courtroom-Printer" | Format-Table Name,PrinterStatus,JobCount -AutoSize
+
+Name                      PrinterStatus JobCount
+----                      ------------- --------
+Blewitt-Courtroom-Printer        Normal        0
+
+PS C:\> "Files left in spool folder: " + (Get-ChildItem C:\Windows\System32\spool\PRINTERS | Measure-Object).Count
+Files left in spool folder: 0
+PS C:\> Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 40 | Where-Object { $_.Id -eq 307 -and $_.TimeCreated -gt (Get-Date).AddMinutes(-3) } | Format-Table TimeCreated,Id -AutoSize
+
+TimeCreated            Id
+-----------            --
+12/4/2026 11:02:10 AM 307
+12/4/2026 11:02:10 AM 307
+12/4/2026 11:02:10 AM 307
+
+PS C:\> Get-Content C:\BHC\PrintOutput\BlewittCourtroom.prn | Where-Object { $_.Trim() }
+          EXHIBIT C-3 - filed 12/04/2026 10:58:23
+
+#####FILE ev09-clear-jammed-queue
+=== BHC Printer Support Lab | Step 9: When resume is not enough - clear the jammed spool folder ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 11:03:40
+
+PS C:\> Get-CimInstance Win32_Printer | Where-Object Name -eq "Blewitt-Courtroom-Printer" | Invoke-CimMethod -MethodName Pause | Out-Null; 1..2 | ForEach-Object { "EXHIBIT D-$_ (corrupt job)" | Out-Printer -Name "Blewitt-Courtroom-Printer" }; Start-Sleep 3
+PS C:\> Get-Printer -Name "Blewitt-Courtroom-Printer" | Format-Table Name,PrinterStatus,JobCount -AutoSize
+
+Name                      PrinterStatus JobCount
+----                      ------------- --------
+Blewitt-Courtroom-Printer        Paused        2
+
+PS C:\> Stop-Service Spooler -Force
+PS C:\> Remove-Item C:\Windows\System32\spool\PRINTERS\* -Force
+PS C:\> "Files left in spool folder: " + (Get-ChildItem C:\Windows\System32\spool\PRINTERS | Measure-Object).Count
+Files left in spool folder: 0
+PS C:\> Start-Service Spooler; Get-CimInstance Win32_Printer | Where-Object Name -eq "Blewitt-Courtroom-Printer" | Invoke-CimMethod -MethodName Resume | Out-Null
+PS C:\> Get-Printer -Name "Blewitt-Courtroom-Printer" | Format-Table Name,PrinterStatus,JobCount -AutoSize
+
+Name                      PrinterStatus JobCount
+----                      ------------- --------
+Blewitt-Courtroom-Printer        Normal        0
+
+PS C:\> "Note: cleared jobs are GONE - the user must resend them."
+Note: cleared jobs are GONE - the user must resend them.
+
+#####FILE ev10-config-and-logs
+=== BHC Printer Support Lab | Step 10: Printer configuration + the PrintService event trail ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 11:05:04
+
+PS C:\> Get-Printer -Name "Blewitt-Courtroom-Printer" | Format-List Name,DriverName,PortName,Shared,Type,PrinterStatus
+
+Name          : Blewitt-Courtroom-Printer
+DriverName    : Generic / Text Only
+PortName      : C:\BHC\PrintOutput\BlewittCourtroom.prn
+Shared        : False
+Type          : Local
+PrinterStatus : Normal
+
+PS C:\> Get-PrinterDriver -Name "Generic / Text Only" | Format-List Name,MajorVersion,InfPath
+
+Name         : Generic / Text Only
+MajorVersion : 3
+InfPath      : C:\WINDOWS\System32\DriverStore\FileRepository\prnge001.inf_amd64_2563056e8fb32eda\prnge001.inf
+
+PS C:\> Get-PrinterPort -Name "C:\BHC\PrintOutput\BlewittCourtroom.prn" | Format-List Name,Description
+
+Name        : C:\BHC\PrintOutput\BlewittCourtroom.prn
+Description : Local Port
+
+PS C:\> Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 6 | Sort-Object TimeCreated | Format-Table TimeCreated,Id,@{n="What it means";e={...}} -AutoSize
+
+TimeCreated            Id What it means
+-----------            -- -------------
+12/4/2026 11:02:10 AM 307 PRINTED
+12/4/2026 11:03:42 AM 303
+12/4/2026 11:03:43 AM 800 job spooled
+12/4/2026 11:03:45 AM 800 job spooled
+12/4/2026 11:03:57 AM 219
+12/4/2026 11:03:58 AM 304
+
+Follow-up lookup of the unlabeled IDs (same session, over SSH):
+12/4/2026 11:03:58 AM 304: Printer Blewitt-Courtroom-Printer was resumed. No user action is required.
+12/4/2026 11:03:57 AM 219: Copying printer driver package C:\WINDOWS\system32\spool\tools\Microsoft Print To PDF\prnms009.Inf failed, error code 0x0, HRESULT 0x800F024B. See the event use
+12/4/2026 11:03:42 AM 303: Printer Blewitt-Courtroom-Printer was paused. No user action is required.
+
+#####FILE ev11-dns-broken  (first attempt - IPv6 fallback surprise)
+=== BHC Printer Support Lab | Step 12: INCIDENT - break DNS (internet works by IP, fails by name) ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 11:07:15
+
+PS C:\> Get-DnsClientServerAddress -InterfaceAlias Ethernet -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses -AutoSize
+
+InterfaceAlias ServerAddresses
+-------------- ---------------
+Ethernet       {192.168.1.1}
+
+PS C:\> Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.0.2.99; Clear-DnsClientCache
+PS C:\> Get-DnsClientServerAddress -InterfaceAlias Ethernet -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses -AutoSize
+
+InterfaceAlias ServerAddresses
+-------------- ---------------
+Ethernet       {10.0.2.99}
+
+PS C:\> Test-Connection 8.8.8.8 -Count 2 | Format-Table Address,ResponseTime -AutoSize
+
+Address ResponseTime
+------- ------------
+8.8.8.8           36
+8.8.8.8           26
+
+PS C:\> Resolve-DnsName microsoft.com -QuickTimeout -ErrorAction Stop
+
+Name                                           Type   TTL   Section    IPAddress
+----                                           ----   ---   -------    ---------
+microsoft.com                                  AAAA   2001  Answer     2603:1061:14:76::1
+microsoft.com                                  A      957   Answer     150.171.109.115
+
+Follow-up check (over SSH): why did names still resolve?
+InterfaceAlias              AddressFamily ServerAddresses
+--------------              ------------- ---------------
+Ethernet                                2 {10.0.2.99}
+Ethernet                               23 {fd17:625c:f037:2::3}
+Resolve-DnsName example.org -Server 10.0.2.99 -> "This operation returned because the timeout period expired"
+=> 10.0.2.99 is really dead; Windows fell back to the IPv6 DNS server.
+
+#####FILE ev11b-dns-broken-both
+=== BHC Printer Support Lab | Step 12b: Break BOTH IPv4 and IPv6 DNS - now names fail, IPs still work ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 11:09:15
+
+PS C:\> Get-DnsClientServerAddress -InterfaceAlias Ethernet | Format-Table InterfaceAlias,AddressFamily,ServerAddresses -AutoSize
+
+InterfaceAlias AddressFamily ServerAddresses
+-------------- ------------- ---------------
+Ethernet                   2 {10.0.2.99}
+Ethernet                  23 {fd17:625c:f037:2::3}
+
+PS C:\> Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.0.2.99,fd17:625c:f037:2::99; Clear-DnsClientCache
+PS C:\> Get-DnsClientServerAddress -InterfaceAlias Ethernet | Format-Table InterfaceAlias,AddressFamily,ServerAddresses -AutoSize
+
+InterfaceAlias AddressFamily ServerAddresses
+-------------- ------------- ---------------
+Ethernet                   2 {10.0.2.99}
+Ethernet                  23 {fd17:625c:f037:2::99}
+
+PS C:\> Test-Connection 8.8.8.8 -Count 2 | Format-Table Address,ResponseTime -AutoSize
+
+Address ResponseTime
+------- ------------
+8.8.8.8           36
+8.8.8.8           30
+
+PS C:\> Resolve-DnsName example.org -QuickTimeout -ErrorAction Stop
+example.org : This operation returned because the timeout period expired
+PS C:\> Test-Connection example.org -Count 1 -ErrorAction Stop
+Testing connection to computer 'example.org' failed: No such host is known
+
+#####FILE ev12-dns-fixed
+=== BHC Printer Support Lab | Step 13: FIX - put DNS back to DHCP-provided, flush, verify ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 11:11:03
+
+PS C:\> Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses
+PS C:\> ipconfig /flushdns
+
+Windows IP Configuration
+
+Successfully flushed the DNS Resolver Cache.
+PS C:\> Get-DnsClientServerAddress -InterfaceAlias Ethernet -AddressFamily IPv4 | Format-Table InterfaceAlias,ServerAddresses -AutoSize
+
+InterfaceAlias ServerAddresses
+-------------- ---------------
+Ethernet       {192.168.1.1}
+
+PS C:\> Resolve-DnsName microsoft.com -Type A | Select-Object -First 2 | Format-Table Name,IPAddress -AutoSize
+
+Name          IPAddress
+----          ---------
+microsoft.com 150.171.109.71
+
+PS C:\> Test-NetConnection microsoft.com -Port 443 | Format-List ComputerName,RemoteAddress,TcpTestSucceeded
+
+ComputerName     : microsoft.com
+RemoteAddress    : 150.171.109.71
+TcpTestSucceeded : True
+
+Follow-up (over SSH): IPv6 DNS also back to fd17:625c:f037:2::3.
+
+#####FILE ev13-why-ssh
+=== BHC Printer Support Lab | Step 14: How the lab was driven remotely (OpenSSH) - and how to remove it ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 11:15:40
+
+PS C:\> Get-Service sshd | Format-Table Status,Name,StartType -AutoSize
+
+ Status Name StartType
+ ------ ---- ---------
+Running sshd Automatic
+
+PS C:\> Get-NetFirewallRule -Name "BHC-SSH-In","OpenSSH-Server-In-TCP" | Format-Table Name,DisplayName,Enabled,Profile -AutoSize
+
+Name                  DisplayName               Enabled Profile
+----                  -----------               ------- -------
+OpenSSH-Server-In-TCP OpenSSH SSH Server (sshd)    True Private
+BHC-SSH-In            BHC lab SSH (port 22)        True     Any
+
+PS C:\> Get-NetConnectionProfile | Format-Table InterfaceAlias,NetworkCategory -AutoSize
+
+InterfaceAlias NetworkCategory
+-------------- ---------------
+Ethernet                Public
+
+PS C:\> Get-Content C:\ProgramData\ssh\administrators_authorized_keys | ForEach-Object { ($_ -split " ")[0] + " ...key... " + ($_ -split " ")[-1] }
+ssh-ed25519 ...key... bhc-vm-connector
+PS C:\> "Remove on a real PC:  Remove-NetFirewallRule -Name BHC-SSH-In; Stop-Service sshd; Set-Service sshd -StartupType Disabled"
+Remove on a real PC:  Remove-NetFirewallRule -Name BHC-SSH-In; Stop-Service sshd; Set-Service sshd -StartupType Disabled
+
+#####FILE ev14-final-verification
+=== BHC Printer Support Lab | Step 15: FINAL VERIFICATION - case dismissed ===
+Host: BHC-PRINTLAB   User: bhcadmin   Time: 2026-12-04 11:17:44
+
+PS C:\> Get-Service Spooler | Format-Table Status,Name,StartType -AutoSize
+
+ Status Name    StartType
+ ------ ----    ---------
+Running Spooler Automatic
+
+PS C:\> Get-Printer | Format-Table Name,DriverName,PrinterStatus,JobCount -AutoSize
+
+Name                      DriverName          PrinterStatus JobCount
+----                      ----------          ------------- --------
+Blewitt-Courtroom-Printer Generic / Text Only        Normal        0
+
+PS C:\> "BLEWITT, AGAIN & ASSOCIATES LLP (fictional)","FINAL - Order of the Court, test page","Printed: $(Get-Date)" | Out-Printer -Name "Blewitt-Courtroom-Printer"; Start-Sleep 4
+PS C:\> Get-Content C:\BHC\PrintOutput\BlewittCourtroom.prn | Where-Object { $_.Trim() }
+          BLEWITT, AGAIN & ASSOCIATES LLP (fictional)
+          FINAL - Order of the Court, test page
+          Printed: 12/04/2026 11:17:49
+PS C:\> Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 5 | Where-Object Id -eq 307 | Select-Object -First 1 | Format-List TimeCreated,Id,Message
+
+TimeCreated : 12/4/2026 11:17:51 AM
+Id          : 307
+Message     : Document 2, Print Document owned by bhcadmin on \\BHC-PRINTLAB was printed on
+              Blewitt-Courtroom-Printer through port C:\BHC\PrintOutput\BlewittCourtroom.prn.  Size in bytes:
+              1708. Pages printed: 1. No user action is required.
+
+PS C:\> Get-NetIPConfiguration -InterfaceAlias Ethernet | Format-List IPv4Address,IPv4DefaultGateway,DNSServer
+
+IPv4Address        : {10.0.2.15}
+IPv4DefaultGateway : {MSFT_NetRoute (InstanceID = ":8:8:8:9:55?55;:8:8?8?55;")}
+DNSServer          : {MSFT_DNSClientServerAddress (Name = "4", ...), MSFT_DNSClientServerAddress (Name = "4", ...)}
+(Gateway/DNS printed as raw objects - a formatting limit of Format-List; values are proven in ev12 above.)
+
+PS C:\> "DHCP: " + (Get-NetIPInterface -InterfaceAlias Ethernet -AddressFamily IPv4).Dhcp
+DHCP: Enabled

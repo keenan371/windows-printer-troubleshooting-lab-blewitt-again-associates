@@ -1,0 +1,53 @@
+# Lab log (real events only, Eastern time)
+- 2026-12-03 10:10: VirtualBox inventory showed no Windows VM. Decision: build one.
+- 13:11: Windows 11 Enterprise LTSC 90-day eval ISO downloaded from Microsoft (4.76 GB).
+- 13:27: VM `BHC-WIN11-PRINTLAB` created: 4 GB RAM, 2 vCPU, 80 GB, EFI, NAT, unattended install, Guest Additions. Hostname BHC-PRINTLAB, user bhcadmin.
+- ~20:43 (VM clock): Windows desktop reached (Keenan's screenshot).
+- 20:57: Snapshot `00-clean-install` taken (UUID 7559f6d1-eb8f-46d1-9ce5-0aa1243745f6). Screenshot `screenshots/00-clean-desktop.png`.
+- Interview (Canon ITS, 11:30) happened. Keenan reports struggling on networking questions, so networking was added as Ch.3–4.
+- 21:04: Added VirtualBox shared folder `printlab_assets` → lab `assets\` folder. **Read-only**, auto-mount, permanent. The VM can read the art and can't write to the laptop.
+- 21:06: In the VM (Windows PowerShell, normal user) copied `\\VBoxSvr\printlab_assets\hero-wallpaper.png` to `C:\BHC\` and set it as wallpaper through the Windows SystemParametersInfo call. It returned `1` (success). Evidence `screenshots/01-wallpaper-set.png`.
+- 21:07: Snapshot `01-lab-ready`.
+- Note: keystrokes into the VM go through the VirtualBox connector's `type_text` (real key presses). Pasting through the host clipboard did not reach the VM.
+- 21:09: Created desktop shortcuts with one PowerShell script (WScript.Shell): 1 PowerShell (Admin, flagged Run-as-administrator), 2 Services, 3 Event Viewer, 4 Print Management, 5 Printers and Scanners, 6 Device Manager, 7 Network Connections, 8 Command Prompt, 9 Task Manager, Notepad, BHC Lab Folder (C:\BHC). `Test-Path printmanagement.msc` = True (Print Management is present on this edition). Evidence `screenshots/02-toolkit-desktop.png`. Snapshot `02-toolkit-desktop`.
+- 21:21: Chapter 1 started (Keenan away, auto mode). Admin PowerShell opened; accepted the UAC prompt inside the VM with the keyboard.
+- 21:22: **REAL FINDING:** `Get-Printer` returned 0 printers. Spooler Running/Automatic. Print-to-PDF feature "Enabled" but its driver is missing.
+- 21:24: Disable feature OK; Enable failed **0x800f0922**. State Disabled, RestartRequired Possible.
+- 21:26: `Restart-Computer -Force` sent. 21:28: desktop visible but apps wouldn't launch (shutdown still pending). Left it alone; no forced power-off.
+- Transcript inside VM: `C:\BHC\ch1-transcript.txt`.
+- 21:40: Check-in. VM screen frozen (guest clock stuck at 9:32 PM, apps won't launch). Restart did not complete. Left for Keenan: Machine → Reset, log in, then re-enable Print to PDF.
+- 21:52: Keenan: "try again". VM still unresponsive (the connector's vm_screenshot returned a stale image; the live window showed black).
+- 21:53: Machine → Reset (VM only). VM rebooted to the desktop with auto-login, no password needed. Clock ticking (21:53 → 21:55), so the guest is alive.
+- 21:54–21:56: Double-clicked PowerShell (Admin) twice. No window and no UAC prompt after 60+ s. Programs still won't launch from the desktop.
+- Note: `vm_screenshot` from the BHC VirtualBox connector can return stale frames. Use live screen capture to confirm state.
+- 2026-12-04 01:33: Keenan asked for an overnight run. VM saved-state, then restored snapshot `02-toolkit-desktop` (before the PDF feature toggle) and started. Evidence of the earlier attempt is kept in CH1 notes.
+- 01:38: Plan changed to **headless**: enable Windows OpenSSH Server in the VM so the BHC VirtualBox connector's `ssh_run` can run commands and return real text output.
+- 01:39: Connector key created with `setup_ssh_key` (public key `bhc-vm-connector`). In admin PowerShell (UAC accepted by keyboard): `Add-WindowsCapability OpenSSH.Server`, sshd Automatic + started, key into `C:\ProgramData\ssh\administrators_authorized_keys` (ACL Administrators+SYSTEM), DefaultShell=PowerShell. Transcript `C:\BHC\ssh-setup.txt`. 01:41 download still running.
+- NEXT: when the window shows "SSH-SETUP-DONE", shut the VM down (acpi), `add_port_forward` rule `ssh` host 2223 → guest 22, start the VM headless, then `ssh_run` with port 2223 and user bhcadmin. Then run the 45-min scope: PDF printer repair, baseline print, spooler, stuck queue, DHCP/IP, ping, router vs switch, ticket.
+- 01:50: VM had gone to Powered Off before SSH finished. Added port-forward ssh host 127.0.0.1:2223 → guest 22. Booted; SSH timed out (sshd not installed yet). Reopened in GUI and re-ran the setup (transcript C:\BHC\ssh-setup2.txt). 01:59: OpenSSH capability download about half done.
+- 02:12: **SSH working.** Root cause of the earlier timeouts: OpenSSH's built-in firewall rule is **Private-only**, and the VM network is **Public**. Added rule `BHC-SSH-In` (TCP 22, any profile). `ssh_run` port 2223 → `BHC-PRINTLAB / bhc-printlab\bhcadmin`. Snapshot `03-ssh-ready`.
+- 02:14: Root cause of "no printers": the PDF driver package prnms009 is absent from C:\Windows\INF. Installed the built-in Generic / Text Only driver, file port, printer `Blewitt-Courtroom-Printer`.
+- 02:17: Baseline print, Event 307. Snapshot `04-printer-working-baseline`.
+- 02:18: Staged spooler stop. Errors captured. 02:19 fixed, Event 307.
+- 02:20: Staged stuck queue (Paused, 3 jobs, 3 .SPL files). 02:21 cleared, Event 307. Snapshot `05-printing-fixed`.
+- 02:23–02:25: Ch3 networking: ipconfig, route, ARP, layered pings, DNS, port 443. DHCP→static→DHCP via scheduled task (log C:\BHC\ch3-dhcp-static.log).
+- 02:26: Final verification all green. 4× Event 307. Snapshot `99-case-dismissed`.
+- Ch4 (dead network-printer port) NOT run (scope trimmed to Keenan's 45-min list). Explained only.
+- Evidence note: Ch2/Ch3 evidence is real command output captured over SSH (quoted in the docs). GUI screenshots for those steps weren't captured: VM-window clicks were blocked by host overlays.
+- 06:49: Bonus security baseline audit (real), see troubleshooting/BONUS_security_baseline_audit.md. 06:50 fix step interrupted (results unverified). 06:51 VM saved-state to free the laptop (Keenan's request). Nothing deleted.
+
+- 06:58: Keenan said to finish the security fixes. VM started headless. Re-audit showed pw 14 / history 24 / lockout 5 / screen lock 900 s were already applied. Snapshot `11-security-policies-applied`.
+- 07:10: The Defender quick scan started at 06:50 finished (Event 1001). 0 threats. BitLocker protection still off, logged as an escalation. Snapshot `12-security-hardened-verified`. VM saved-state.
+
+## 2026-12-04 Evidence re-walk (10:38–11:20 AM ET)
+- 10:38: Restored `03-ssh-ready` (0 printers, before the first-run printer build) to redo every step for evidence. Started headless.
+- 10:41–10:51: Built the capture method. Each step runs in a visible PowerShell window on the VM desktop (scheduled task in the logged-on session) with a Start-Transcript log. VirtualBox screenshots the VM screen. Lesson: the VirtualBox screenshot returns a stale frame until a key is pressed, so a key nudge comes before every capture.
+- 10:45 Step 1: 0 printers, spooler Running. 10:51 Step 2: PDF feature Enabled but prnms009.inf missing.
+- 10:52 Step 3: printer built. 10:54 Step 4: baseline Event 307 (10:54:11). Snapshot `20-rewalk-baseline`.
+- 10:55 Step 5: spooler stopped, user error captured. 10:57 Step 6: fixed, Event 307 (10:57:22).
+- 10:58 Step 7: paused, 3 jobs + 3 SPL/SHD pairs. 11:00 GUI queue window "Paused / 3 document(s)". 11:02 Step 8: Resume, 3x Event 307 (11:02:10).
+- 11:03 Step 9: jammed queue cleared (2 → 0). 11:05 Step 10: config + events. Event 219 = Print-to-PDF driver copy failed 0x800F024B (log proof of the Ch1 root cause).
+- 11:07 Step 11: DNS broken (IPv4 only), but names still resolved via the IPv6 DNS fd17:625c:f037:2::3. 11:09: broke both, name fails / IP works. 11:11 Step 12: reset + flush, 443 True.
+- 11:15 Step 13: OpenSSH evidence (Private-only Windows rule vs Public network → BHC-SSH-In Any).
+- 11:17 Step 14: final verification, Event 307 (11:17:51), DHCP Enabled. Snapshot `21-rewalk-case-dismissed`. VM saved-state.
+- Outputs: evidence/screenshots (16), evidence/transcripts, WALKTHROUGH.md, EVIDENCE_CHECKLIST.md, scripts/evidence-capture-helper.ps1.
