@@ -33,7 +33,7 @@ I wanted to show what I can do, not simply tell people what I know.
 
 ## Evidence at a glance
 
-This case study demonstrates transferable Windows help desk and remote printer support skills. The recorded exercises use a file-backed printer, not physical Canon hardware.
+This case study demonstrates transferable Windows help desk and remote printer support skills. The recorded exercises use a file-backed printer, not physical printer hardware.
 
 | Evidence | Demonstrated outcome |
 |---|---|
@@ -44,7 +44,7 @@ This case study demonstrates transferable Windows help desk and remote printer s
 | [DNS failure](evidence/screenshots/11b-dns-broken.png) and [recovery](evidence/screenshots/12-dns-fixed.png) | Distinguish IP connectivity from name resolution |
 | [Final verification](evidence/screenshots/14-final-verification.png) | Confirm service, queue and network recovery |
 
-For interview fundamentals, customer support workflows and hardware troubleshooting procedures, see the [technical support competency guide](03_CANON_JD_MAPPING.md). Procedures not executed in the VM are explicitly identified there.
+For networking fundamentals, customer support workflows and hardware troubleshooting procedures, see the [technical support competency guide](03_TECHNICAL_SUPPORT_COMPETENCIES.md). Procedures not executed in the VM are explicitly identified there.
 
 ## Technical competencies covered
 | Skill | Where | Help-desk use |
@@ -55,7 +55,7 @@ For interview fundamentals, customer support workflows and hardware troubleshoot
 | Print Spooler stop/start/startup type | Ch1B, Ch2 | #1 classic "can't print" fix |
 | Clearing a stuck print queue | Ch2 | Jobs stuck "Printing…" forever |
 | Event Viewer / PrintService log (Event 307) | Ch1–5 | Verify Windows print pipeline completion (not physical output) |
-| IP, subnet mask, gateway, DHCP vs static | Ch3 | Interview networking basics |
+| IP, subnet mask, gateway, DHCP vs static | Ch3 | Networking fundamentals |
 | Layered ping testing | Ch3 | Find *which* layer is broken |
 | Firewall profiles (Public vs Private) | Setup | Why remote access was blocked |
 | Ticket documentation + verification | Ticket | Clean handoff and escalation |
@@ -248,7 +248,7 @@ Full ticket: [`support-tickets/BHC-001.md`](support-tickets/BHC-001.md). Status 
 ## Scope limitations
 - A **physical printer** (paper jams, toner/ink, print heads, firmware, control panel)
 - **USB** and **Wi-Fi** printer setup (no hardware), and the **network printer** demo (Ch4)
-- **Canon-specific** drivers and tools, and **Mac**
+- **Manufacturer-specific** drivers and tools, and **Mac**
 - A live **phone call** with a customer
 - **Print to PDF:** this evaluation image's PDF driver files were missing, so the lab used Windows' built-in *Generic / Text Only* driver printing to a file instead
 - The commands were sent over SSH with AI-assisted automation (see [Methodology and execution](#methodology-and-execution)). The walkthrough documents the procedure for manual reproduction.
@@ -272,7 +272,6 @@ See [`lessons-learned.md`](lessons-learned.md).
 - Microsoft Learn, Get started with OpenSSH for Windows: https://learn.microsoft.com/windows-server/administration/openssh/openssh_install_firstuse
 - Microsoft Evaluation Center, Windows 11 Enterprise: https://www.microsoft.com/en-us/evalcenter/download-windows-11-enterprise
 - VirtualBox manual, NAT networking and port forwarding: https://www.virtualbox.org/manual/
-- Canon ITS public job postings for *Technical Printer Support Representative I* (duties summarized in [`03_CANON_JD_MAPPING.md`](03_CANON_JD_MAPPING.md))
 
 ---
 <sub>Story, characters and firm are fictional. Art: AI-generated scene illustrations, kept separate from real screenshots and outputs. Built by Keenan McGriff · BlueHippoCyber.</sub>
