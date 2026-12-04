@@ -1,4 +1,6 @@
-# Canon ITS job description → lab exercises
+# Technical Support Competencies | Canon ITS Role Mapping
+
+I included this mapping to connect the lab with common technical support responsibilities. These skills are transferable beyond Canon and the legal industry.
 
 Source: public Canon ITS postings for *Technical Printer Support Representative I* (Inkjet / Laser / Remote), checked 2026-12-03. Summary of the duties: support customers by phone, email and chat; troubleshoot routine and complex printer issues aiming for first-call resolution; research issues using software and network tools; document interactions and resolutions; escalate appropriate cases and follow up; know Windows/Mac PC operating systems.
 
