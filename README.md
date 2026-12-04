@@ -12,6 +12,12 @@
 
 ---
 
+## Why I built this lab
+
+I wanted to build a realistic printer support scenario that goes beyond memorizing interview questions. I chose a fictional law firm because printing failures can interrupt time-sensitive work, but the same troubleshooting process applies to homes, schools, offices and businesses across industries.
+
+My goal is to demonstrate a repeatable approach to diagnosing printer failures, understanding Windows printing services, checking network connectivity and documenting a resolution. Anyone preparing for an IT support or technical help desk interview can use the [walkthrough](WALKTHROUGH.md) to reproduce the exercises.
+
 ## Methodology and execution
 - The environment is a Windows 11 VM in VirtualBox; the client scenario is fictional.
 - I directed the lab scope and environment setup. AI-assisted automation executed and captured portions of the troubleshooting exercises remotely over SSH, including unattended runs. The repository preserves actual VM outputs, screenshots and transcripts.
@@ -54,7 +60,7 @@ Evidence: [`13-why-openssh.png`](evidence/screenshots/13-why-openssh.png)
 
 ---
 
-## Incident 1: The Courtroom Crisis
+## Incident 1: The Courtroom Crisis | Printer installation and driver troubleshooting
 <img src="assets/scene-01-courtroom-crisis.png" alt="Chapter 1 art" width="70%">
 
 **Incident 1A (REAL, not staged): no printers at all**
@@ -98,7 +104,7 @@ Details: [`troubleshooting/CH1_courtroom_crisis.md`](troubleshooting/CH1_courtro
 
 ---
 
-## Incident 2: The Usual Suspects
+## Incident 2: The Usual Suspects | Print Spooler and queue management
 <img src="assets/scene-02-usual-suspects.png" alt="Chapter 2 art" width="70%">
 
 **Fix the spooler**
@@ -133,7 +139,7 @@ Details: [`troubleshooting/CH2_usual_suspects.md`](troubleshooting/CH2_usual_sus
 
 ---
 
-## Incident 3: The Network Witness
+## Incident 3: The Network Witness | TCP/IP, DHCP, DNS and connectivity
 <img src="assets/scene-03-network-witness.png" alt="Chapter 3 art" width="70%">
 <p align="center"><img src="assets/network-diagram.svg" alt="Router vs switch and lab network diagram" width="90%"></p>
 
@@ -174,7 +180,7 @@ Details: [`troubleshooting/CH3_network_witness.md`](troubleshooting/CH3_network_
 
 ---
 
-## Incident 4: The Printer That Wasn't There
+## Incident 4: The Printer That Wasn't There | USB, Ethernet and wireless printers
 <img src="assets/scene-04-printer-not-there.png" alt="Chapter 4 art" width="70%">
 
 **Status: explained, not run.** This lab has no network printer, and the scope was trimmed to the 45-minute version, so the dead-IP-port demo (`Test-NetConnection <ip> -Port 9100`) was **not performed**. No results are claimed. How the three connection types work:
@@ -187,7 +193,7 @@ Details: [`troubleshooting/CH3_network_witness.md`](troubleshooting/CH3_network_
 
 ---
 
-## Incident 5: Case Dismissed
+## Incident 5: Case Dismissed | Final verification and ticket resolution
 <img src="assets/scene-05-case-dismissed.png" alt="Chapter 5 art" width="70%">
 
 **Final verification (real, 2:26:29 AM):**
