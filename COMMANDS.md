@@ -1,18 +1,18 @@
-# Every command used (what it does · why)
+# PowerShell and Networking Command Reference
 
 | Command | What it does | Why I used it |
 |---|---|---|
 | `Get-Printer` | Lists installed printers | First check: is there a printer at all? |
-| `Get-Service Spooler` | Shows the print service status | The #1 cause of "can't print" |
+| `Get-Service Spooler` | Shows the print service status | Check a common cause of printing failures |
 | `Get-WindowsOptionalFeature -Online -FeatureName Printing-PrintToPDFServices-Features` | Shows whether Print-to-PDF is turned on | It said Enabled, but the driver was missing |
 | `Get-PrinterDriver` | Lists installed printer drivers | Found the PDF driver was missing |
 | `Get-ChildItem C:\Windows\INF -Filter 'prn*.inf'` | Lists driver setup files on disk | Proved the PDF driver package (prnms009) wasn't there |
 | `Add-PrinterDriver -Name 'Generic / Text Only'` | Installs a built-in driver | Rebuild the printer without downloads |
-| `Add-PrinterPort -Name 'C:\...\file.prn'` | Creates a port that writes to a file | Gives a checkable "paper" output |
+| `Add-PrinterPort -Name 'C:\...\file.prn'` | Creates a port that writes to a file | Creates a verifiable file output |
 | `Add-Printer -Name ... -DriverName ... -PortName ...` | Creates the printer | The fix for "no printer" |
 | `wevtutil sl Microsoft-Windows-PrintService/Operational /e:true` | Turns on the print log | So Event 307 proves prints |
 | `Out-Printer -Name ...` | Sends text to a printer | Baseline and verification prints |
-| `Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational` | Reads the print log | Proof: 307 = printed |
+| `Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational` | Reads the print log | Event 307 records Windows print completion |
 | `Stop-Service / Start-Service Spooler` | Stops or starts printing | Stage the outage, then fix it |
 | `Set-Service Spooler -StartupType Automatic` | Starts the spooler at boot | Stops the problem coming back |
 | `Get-PrintJob -PrinterName ...` | Lists jobs in the queue | See stuck jobs |
