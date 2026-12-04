@@ -2,7 +2,7 @@
 
 Source: public Canon ITS postings for *Technical Printer Support Representative I* (Inkjet / Laser / Remote), checked 2026-12-03. Summary of the duties: support customers by phone, email and chat; troubleshoot routine and complex printer issues aiming for first-call resolution; research issues using software and network tools; document interactions and resolutions; escalate appropriate cases and follow up; know Windows/Mac PC operating systems.
 
-| Canon responsibility | Where in this lab | Can we really simulate it? |
+| Canon responsibility | Where in this lab | Lab coverage |
 |---|---|---|
 | Professional support via phone/email/chat | Ticket BHC-001 customer updates (written), call script in Ch.1 | Partly: written updates yes, live call no |
 | Troubleshoot printer issues, first-call resolution | Ch.1–2 spooler, queue, driver, port | Yes (Windows side) |
@@ -15,7 +15,7 @@ Source: public Canon ITS postings for *Technical Printer Support Representative 
 | USB printer connection | Explained (Ch.4) | **No**: no USB printer |
 | Wi-Fi printer setup (WPS, printer joins the router) | Explained (Ch.4) | **No**: VM has no Wi-Fi and no printer |
 
-## Interview gap topics (Keenan struggled here) → where they're covered
+## Networking competency mapping → where they're covered
 - Router vs switch → Ch.3 explainer + diagram
 - IP address and subnet mask → Ch.3, run on the VM's real `ipconfig /all`
 - DHCP vs static IP → Ch.3, switch the VM to static and back
