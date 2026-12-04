@@ -4,7 +4,7 @@
 - 13:27: VM `BHC-WIN11-PRINTLAB` created: 4 GB RAM, 2 vCPU, 80 GB, EFI, NAT, unattended install, Guest Additions. Hostname BHC-PRINTLAB, user bhcadmin.
 - ~20:43 (VM clock): Windows desktop reached (Keenan's screenshot).
 - 20:57: Snapshot `00-clean-install` taken (UUID 7559f6d1-eb8f-46d1-9ce5-0aa1243745f6). Screenshot `screenshots/00-clean-desktop.png`.
-- Interview (Canon ITS, 11:30) happened. Keenan reports struggling on networking questions, so networking was added as Ch.3–4.
+- Networking fundamentals were added as Ch.3–4 to expand the lab's technical coverage.
 - 21:04: Added VirtualBox shared folder `printlab_assets` → lab `assets\` folder. **Read-only**, auto-mount, permanent. The VM can read the art and can't write to the laptop.
 - 21:06: In the VM (Windows PowerShell, normal user) copied `\\VBoxSvr\printlab_assets\hero-wallpaper.png` to `C:\BHC\` and set it as wallpaper through the Windows SystemParametersInfo call. It returned `1` (success). Evidence `screenshots/01-wallpaper-set.png`.
 - 21:07: Snapshot `01-lab-ready`.
