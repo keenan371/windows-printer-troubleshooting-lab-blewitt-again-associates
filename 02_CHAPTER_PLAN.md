@@ -36,7 +36,7 @@ All commands run in **PowerShell (Admin)** inside the VM unless marked.
 | 2.7 | `Get-PrinterDriver`, `Get-PrinterPort` | Driver = the translator between Windows and the printer model. Port = where the job is sent (a file, USB, or an IP address). |
 | 2.8 | Event Viewer → Applications and Services → Microsoft → Windows → PrintService → **Operational** (enable it), then reprint. `Get-WinEvent -LogName Microsoft-Windows-PrintService/Operational -MaxEvents 10` | Event 307 = a document printed. This is the proof log. |
 
-## Chapter 3: The Network Witness (interview gap topics). PLANNED
+## Chapter 3: The Network Witness (networking fundamentals). PLANNED
 | Step | Command | Meaning |
 |---|---|---|
 | 3.1 | `ipconfig /all` | Shows the IP address, **subnet mask**, default gateway, DNS servers, and **DHCP Enabled: Yes/No**. On VirtualBox NAT expect 10.0.2.15, mask 255.255.255.0, gateway 10.0.2.2, DHCP Yes. |
