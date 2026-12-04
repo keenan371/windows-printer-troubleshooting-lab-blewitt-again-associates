@@ -14,9 +14,14 @@
 
 ## Why I built this lab
 
-I wanted to build a realistic printer support scenario that goes beyond memorizing interview questions. I chose a fictional law firm because printing failures can interrupt time-sensitive work, but the same troubleshooting process applies to homes, schools, offices and businesses across industries.
+I built this lab to demonstrate my technical support and troubleshooting skills. Knowing the answer to a technical question is one thing. Knowing how to apply that knowledge when something breaks is another.
 
-My goal is to demonstrate a repeatable approach to diagnosing printer failures, understanding Windows printing services, checking network connectivity and documenting a resolution. Anyone preparing for an IT support or technical help desk interview can use the [walkthrough](WALKTHROUGH.md) to reproduce the exercises.
+I chose a fictional law firm and added a little humor to make the experience more engaging, but the technical problems are real and can happen in any business.
+
+Through this lab, I demonstrate my approach to diagnosing printer failures, troubleshooting Windows services, identifying network issues, restoring functionality and documenting resolutions.
+
+I wanted to show what I can do, not simply tell people what I know.
+
 
 ## Methodology and execution
 - The environment is a Windows 11 VM in VirtualBox; the client scenario is fictional.
