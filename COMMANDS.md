@@ -1,6 +1,6 @@
 # Every command used (what it does · why)
 
-| Command | What it does | Why we used it |
+| Command | What it does | Why I used it |
 |---|---|---|
 | `Get-Printer` | Lists installed printers | First check: is there a printer at all? |
 | `Get-Service Spooler` | Shows the print service status | The #1 cause of "can't print" |
