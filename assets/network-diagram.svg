@@ -1,45 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
-<title id="title">BHC-001: Network Witness, verified VirtualBox NAT topology</title>
-<desc id="desc">The host laptop connects by loopback SSH port 2223 to guest SSH port 22. A Windows 11 VM, IP 10.0.2.15/24, uses VirtualBox NAT gateway and DHCP 10.0.2.2. DNS listed in the run was 192.168.1.1 with an additional IPv6 resolver observed during fault testing. A logical Generic Text Only printer inside the VM writes to a local PRN file, not a physical network printer. Router and switch are explained as concepts only; no separate switch or physical printer was part of this lab.</desc>
-<rect width="1100" height="640" fill="#101820"/>
-<rect x="20" y="20" width="1060" height="600" rx="18" fill="#171411" stroke="#79664c" stroke-width="2"/>
-<text x="48" y="60" font-family="Consolas,monospace" font-size="26" font-weight="bold" fill="#73d7c9">BHC-001  /  THE NETWORK WITNESS</text>
-<text x="48" y="88" font-family="Consolas,monospace" font-size="15" fill="#c2c7c3">Verified architecture | Windows 11 VM + VirtualBox NAT | 2026-12-04</text>
-<rect x="45" y="118" width="305" height="135" rx="11" fill="#24211c" stroke="#73d7c9" stroke-width="2"/>
-<text x="62" y="148" font-family="Consolas,monospace" font-size="20" font-weight="bold" fill="#ffffff">HOST LAPTOP</text>
-<text x="62" y="178" font-family="Consolas,monospace" font-size="15" fill="#c5d8cb">VirtualBox hypervisor</text>
-<text x="62" y="205" font-family="Consolas,monospace" font-size="15" fill="#c5d8cb">SSH client: 127.0.0.1:2223</text>
-<text x="62" y="230" font-family="Consolas,monospace" font-size="14" fill="#a4b6ae">Port forward to guest TCP 22</text>
-<rect x="430" y="118" width="625" height="230" rx="12" fill="#211e19" stroke="#73d7c9" stroke-width="2"/>
-<text x="449" y="148" font-family="Consolas,monospace" font-size="20" font-weight="bold" fill="#ffffff">WINDOWS 11 VM  /  BHC-PRINTLAB</text>
-<text x="449" y="175" font-family="Consolas,monospace" font-size="16" fill="#c5d8cb">IPv4: 10.0.2.15 / 255.255.255.0 (/24)</text>
-<text x="449" y="200" font-family="Consolas,monospace" font-size="15" fill="#c5d8cb">DHCP: enabled | server: 10.0.2.2</text>
-<text x="449" y="225" font-family="Consolas,monospace" font-size="15" fill="#c5d8cb">Gateway: 10.0.2.2 | adapter: Intel PRO/1000 MT</text>
-<text x="449" y="250" font-family="Consolas,monospace" font-size="15" fill="#c5d8cb">DNS (IPv4): 192.168.1.1</text>
-<text x="449" y="275" font-family="Consolas,monospace" font-size="14" fill="#a4b6ae">SSH server: TCP 22 | network profile: Public</text>
-<rect x="449" y="293" width="575" height="35" rx="6" fill="#102823" stroke="#537e6d"/>
-<text x="463" y="316" font-family="Consolas,monospace" font-size="13" fill="#a9e6cd">Gateway, DNS and DHCP tests were executed inside this VM</text>
-<path d="M350 179 H430" stroke="#73d7c9" stroke-width="3" stroke-dasharray="8 5"/>
-<text x="355" y="166" font-family="Consolas,monospace" font-size="11" fill="#ffffff">SSH</text>
-<rect x="45" y="302" width="305" height="142" rx="11" fill="#24211c" stroke="#c5a36b" stroke-width="2"/>
-<text x="62" y="333" font-family="Consolas,monospace" font-size="20" font-weight="bold" fill="#ffffff">VIRTUALBOX NAT</text>
-<text x="62" y="360" font-family="Consolas,monospace" font-size="15" fill="#c5d8cb">Virtual router / gateway</text>
-<text x="62" y="385" font-family="Consolas,monospace" font-size="15" fill="#c5d8cb">10.0.2.2</text>
-<text x="62" y="410" font-family="Consolas,monospace" font-size="15" fill="#c5d8cb">DHCP server: 10.0.2.2</text>
-<path d="M350 350 H392 V285 H430" fill="none" stroke="#c5a36b" stroke-width="3"/>
-<text x="354" y="343" font-family="Consolas,monospace" font-size="12" fill="#e5c99f">NAT path</text>
-<rect x="45" y="472" width="305" height="100" rx="11" fill="#24211c" stroke="#b59d7b" stroke-width="2"/>
-<text x="62" y="501" font-family="Consolas,monospace" font-size="19" font-weight="bold" fill="#ffffff">EXTERNAL TEST</text>
-<text x="62" y="527" font-family="Consolas,monospace" font-size="14" fill="#c5d8cb">8.8.8.8: ping succeeded</text>
-<text x="62" y="548" font-family="Consolas,monospace" font-size="13" fill="#c5d8cb">Name lookup and TCP 443 tested</text>
-<path d="M197 444 V472" stroke="#c5a36b" stroke-width="3"/>
-<rect x="430" y="380" width="625" height="192" rx="12" fill="#24211c" stroke="#c5a36b" stroke-width="2"/>
-<text x="449" y="411" font-family="Consolas,monospace" font-size="19" font-weight="bold" fill="#ffffff">PRINTING IS LOCAL TO THE VM</text>
-<text x="449" y="438" font-family="Consolas,monospace" font-size="15" fill="#c5d8cb">Blewitt-Courtroom-Printer (logical printer)</text>
-<text x="449" y="464" font-family="Consolas,monospace" font-size="15" fill="#c5d8cb">Generic / Text Only driver + Windows Print Spooler</text>
-<text x="449" y="490" font-family="Consolas,monospace" font-size="14" fill="#c5d8cb">File output: C:&#92;BHC&#92;PrintOutput&#92;BlewittCourtroom.prn</text>
-<text x="449" y="518" font-family="Consolas,monospace" font-size="13" fill="#e5c99f">No physical printer, Ethernet printer, Wi-Fi printer or switch</text>
-<text x="449" y="543" font-family="Consolas,monospace" font-size="13" fill="#a4b6ae">Event 307 confirms Windows print pipeline, not paper output</text>
-<path d="M732 348 V380" stroke="#c5a36b" stroke-width="3" stroke-dasharray="8 5"/>
-<text x="48" y="604" font-family="Consolas,monospace" font-size="14" fill="#a4b6ae">Router = connects networks using IP. Switch = forwards within a LAN using MAC. Switch was conceptual only.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" font-family="Consolas,monospace">
+<rect width="1000" height="540" fill="#171411"/>
+<text x="30" y="40" fill="#73d7c9" font-size="22" font-weight="700">CASE BHC-001 / THE NETWORK WITNESS</text>
+<rect x="30" y="65" width="940" height="325" rx="12" fill="none" stroke="#79664c" stroke-dasharray="6 6"/>
+<text x="45" y="90" fill="#8aa" font-size="15">Verified lab topology / VirtualBox NAT</text>
+<g fill="#211e19" stroke="#73d7c9"><rect x="55" y="115" width="240" height="110" rx="10"/><rect x="380" y="115" width="560" height="250" rx="10"/><rect x="55" y="255" width="240" height="110" rx="10"/></g>
+<g fill="#fff" font-size="19" font-weight="700"><text x="70" y="145">Support host</text><text x="70" y="285">VirtualBox NAT</text><text x="400" y="145">BHC-PRINTLAB / Windows 11</text></g>
+<g fill="#b4c8bb" font-size="16"><text x="70" y="175">127.0.0.1:2223</text><text x="70" y="200">SSH port forward</text><text x="70" y="315">Gateway: 10.0.2.2</text><text x="70" y="340">DHCP: 10.0.2.2</text><text x="400" y="175">IPv4: 10.0.2.15 /24</text><text x="400" y="200">Mask: 255.255.255.0</text><text x="400" y="225">DNS: 192.168.1.1 (IPv4)</text><text x="400" y="250">DHCP enabled / SSH TCP 22</text></g>
+<rect x="400" y="270" width="520" height="75" rx="8" fill="#101a18" stroke="#83bd9a"/>
+<text x="415" y="298" fill="#fff" font-size="17">Local logical printer</text><text x="415" y="325" fill="#b4c8bb" font-size="15">Generic / Text Only → local PRN file</text>
+<g fill="none" stroke="#73d7c9" stroke-width="2"><path d="M295 170H380"/><path d="M295 310H340V225H380"/></g>
+<text x="307" y="159" fill="#b4c8bb" font-size="13">SSH</text>
+<rect x="30" y="410" width="455" height="95" rx="10" fill="#211e19" stroke="#c5a36b"/>
+<rect x="515" y="410" width="455" height="95" rx="10" fill="#211e19" stroke="#c5a36b"/>
+<g fill="#fff" font-size="18" font-weight="700"><text x="48" y="438">ROUTER / Layer 3</text><text x="533" y="438">SWITCH / Layer 2</text></g>
+<g fill="#b4c8bb" font-size="15"><text x="48" y="464">Connects networks using IP addresses.</text><text x="48" y="486">VirtualBox NAT serves this role.</text><text x="533" y="464">Connects LAN devices using MAC addresses.</text><text x="533" y="486">Concept only; no separate switch used.</text></g>
+<text x="30" y="526" fill="#8aa" font-size="14">External connectivity verified: 8.8.8.8 / DNS / TCP 443. No physical printer.</text>
 </svg>
